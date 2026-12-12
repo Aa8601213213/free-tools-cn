@@ -1,0 +1,250 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>实用效率小工具 · 纯离线免费体验站</title>
+<style>
+  :root {
+    --bg: #f8fafc;
+    --card: #ffffff;
+    --text: #0f172a;
+    --muted: #64748b;
+    --border: #e2e8f0;
+    --blue: #2563eb;
+    --cyan: #0891b2;
+    --rose: #e11d48;
+    --amber: #f59e0b;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Microsoft YaHei", "PingFang SC", sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.6;
+    padding-bottom: 84px;
+  }
+  .hero {
+    background: linear-gradient(135deg, #0f172a 0%, #1e3a8a 60%, #0e7490 100%);
+    color: #fff;
+    padding: 48px 20px 42px;
+    text-align: center;
+  }
+  .hero-badge {
+    display: inline-block;
+    background: rgba(255,255,255,0.14);
+    border: 1px solid rgba(255,255,255,0.28);
+    padding: 4px 14px;
+    border-radius: 999px;
+    font-size: 12.5px;
+    margin-bottom: 14px;
+    letter-spacing: 0.3px;
+  }
+  .hero h1 { font-size: 28px; font-weight: 800; margin-bottom: 10px; }
+  .hero p { font-size: 14.5px; color: #cbd5e1; max-width: 640px; margin: 0 auto; }
+  .trust-row {
+    display: flex;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-top: 20px;
+    font-size: 12.5px;
+    color: #e2e8f0;
+  }
+  .trust-item {
+    background: rgba(15,23,42,0.35);
+    padding: 5px 12px;
+    border-radius: 8px;
+    border: 1px solid rgba(255,255,255,0.14);
+  }
+  .wrap {
+    max-width: 1080px;
+    margin: -20px auto 32px;
+    padding: 0 18px;
+  }
+  .grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+    gap: 20px;
+  }
+  .card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 24px 22px;
+    box-shadow: 0 8px 24px rgba(15,23,42,0.06);
+    display: flex;
+    flex-direction: column;
+    transition: transform .18s ease, box-shadow .18s ease;
+  }
+  .card:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 14px 32px rgba(15,23,42,0.1);
+  }
+  .card-tag {
+    display: inline-block;
+    width: fit-content;
+    font-size: 12px;
+    font-weight: 700;
+    padding: 3px 10px;
+    border-radius: 999px;
+    margin-bottom: 12px;
+  }
+  .tag-3d { background: #e0f2fe; color: #0369a1; }
+  .tag-fin { background: #dcfce7; color: #15803d; }
+  .tag-wed { background: #ffe4e6; color: #be123c; }
+  .card h2 { font-size: 19px; font-weight: 800; margin-bottom: 8px; }
+  .card .desc { font-size: 13.5px; color: var(--muted); margin-bottom: 14px; flex: 1; }
+  .quota-box {
+    background: #f8fafc;
+    border: 1px dashed #cbd5e1;
+    border-radius: 10px;
+    padding: 10px 12px;
+    font-size: 12.5px;
+    color: #334155;
+    margin-bottom: 16px;
+  }
+  .quota-box b { color: #0f172a; }
+  .btn-go {
+    display: block;
+    text-align: center;
+    text-decoration: none;
+    padding: 11px 16px;
+    border-radius: 10px;
+    font-size: 14px;
+    font-weight: 700;
+    color: #fff;
+    transition: filter .15s;
+  }
+  .btn-go:hover { filter: brightness(1.08); }
+  .btn-3d { background: linear-gradient(135deg, #0284c7, #0ea5e9); }
+  .btn-fin { background: linear-gradient(135deg, #059669, #10b981); }
+  .btn-wed { background: linear-gradient(135deg, #be123c, #e11d48); }
+
+  .faq {
+    margin-top: 28px;
+    background: #fff;
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 20px 22px;
+  }
+  .faq h3 { font-size: 16px; margin-bottom: 10px; }
+  .faq ul { padding-left: 20px; font-size: 13.5px; color: #475569; }
+  .faq li { margin-bottom: 6px; }
+
+  .promo-bar {
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 999;
+    background: linear-gradient(90deg, #b45309, #d97706, #ea580c);
+    color: #fff;
+    padding: 11px 16px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 10px;
+    box-shadow: 0 -4px 18px rgba(15,23,42,0.22);
+    font-size: 13.5px;
+    font-weight: 700;
+  }
+  .promo-btn {
+    background: #fff;
+    color: #b45309;
+    border: none;
+    border-radius: 999px;
+    padding: 5px 14px;
+    font-size: 12.5px;
+    font-weight: 800;
+    cursor: pointer;
+  }
+  .promo-btn:hover { background: #fef3c7; }
+</style>
+</head>
+<body>
+<section class="hero">
+  <div class="hero-badge">纯前端本地离线运行 · 零数据上传 · 打开即用</div>
+  <h1>实用效率小工具 · 免费体验站</h1>
+  <p>3 款高频实用工具在线免费体验，所有计算均在你的浏览器本地完成，不上传任何隐私文件与财务数据。</p>
+  <div class="trust-row">
+    <span class="trust-item">100% 离线计算</span>
+    <span class="trust-item">零外部 CDN 依赖</span>
+    <span class="trust-item">免注册免登录</span>
+    <span class="trust-item">电脑 / 手机浏览器直开</span>
+  </div>
+</section>
+
+<main class="wrap">
+  <div class="grid">
+    <article class="card">
+      <span class="card-tag tag-3d">3D 打印 · 创客必备</span>
+      <h2>3D 打印参数化收纳盒 STL</h2>
+      <p class="desc">可视化实时调节参数，一键生成水密法向量校准的二进制 .STL 图纸，直接拖入 Bambu Studio / Cura / OrcaSlicer 免支撑切片打印。</p>
+      <div class="quota-box">
+        <b>免费体验额度：</b>支持 1×1 标准单格（42mm Gridfinity）实时预览与导出 .STL；多格组合、自由尺寸及 OpenSCAD 源码需完整离线版。
+      </div>
+      <a class="btn-go btn-3d" href="./gridfinity-stl.html">立即免费体验 →</a>
+    </article>
+
+    <article class="card">
+      <span class="card-tag tag-fin">财务报销 · 防重核对</span>
+      <h2>财务电子发票 PDF 批量汇总查重</h2>
+      <p class="desc">纯本地解析电子发票 PDF / CSV / 粘贴台账，自动识别重复报销发票号码并整行标红，一键去重并导出 Excel 可打开的汇总表。</p>
+      <div class="quota-box">
+        <b>免费体验额度：</b>单次最多处理 5 张 PDF / 5 条台账数据（含一键演示数据）；大批量不限张数提取与桌面一键脚本需完整离线版。
+      </div>
+      <a class="btn-go btn-fin" href="./invoice-dedup.html">立即免费体验 →</a>
+    </article>
+
+    <article class="card">
+      <span class="card-tag tag-wed">备婚筹备 · 拖拽防错</span>
+      <h2>备婚宾客圆桌排座可视化工具</h2>
+      <p class="desc">拖拽换座、超员与重名实时预警、按分组自动排座，一键生成 A4 迎宾座位总表打印，省去 Excel 反复改表漏人烦恼。</p>
+      <div class="quota-box">
+        <b>免费体验额度：</b>最多排 2 桌圆桌，打印与备份带体验水印；无限桌数无水印打印 + 婚礼礼金记账防错 Excel 表需完整离线版。
+      </div>
+      <a class="btn-go btn-wed" href="./wedding-seating.html">立即免费体验 →</a>
+    </article>
+  </div>
+
+  <section class="faq">
+    <h3>关于数据安全与完整离线版</h3>
+    <ul>
+      <li><b>隐私安全：</b>本站所有工具均为单文件纯前端网页，断网也能正常运算，您的发票、宾客名单与 3D 参数不会上传至任何服务器。</li>
+      <li><b>完整离线版包含：</b>无任何张数/桌数/尺寸限制的永久本地单文件工具，发网盘/文件秒收，双击浏览器或一键运行，永久免费使用无需会员续费。</li>
+    </ul>
+  </section>
+</main>
+
+<div class="promo-bar">
+  <span>解锁无限完整离线版 → 闲鱼搜『皮都缓慢的沼虾』限时破零价 ¥1.99 自动拍</span>
+  <button class="promo-btn" id="copyBtn" onclick="copyShop()">一键复制店铺名</button>
+</div>
+
+<script>
+function copyShop() {
+  const txt = '皮都缓慢的沼虾';
+  const btn = document.getElementById('copyBtn');
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(txt).then(() => {
+      btn.textContent = '已复制：皮都缓慢的沼虾';
+      setTimeout(() => btn.textContent = '一键复制店铺名', 2200);
+    }).catch(() => fallbackCopy(txt, btn));
+  } else {
+    fallbackCopy(txt, btn);
+  }
+}
+function fallbackCopy(txt, btn) {
+  const ta = document.createElement('textarea');
+  ta.value = txt;
+  document.body.appendChild(ta);
+  ta.select();
+  try { document.execCommand('copy'); btn.textContent = '已复制：皮都缓慢的沼虾'; } catch (e) {}
+  document.body.removeChild(ta);
+  setTimeout(() => btn.textContent = '一键复制店铺名', 2200);
+}
+</script>
+</body>
+</html>

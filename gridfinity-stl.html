@@ -1,0 +1,567 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>3D打印参数化收纳盒 STL 生成器（免费体验版 · 限1×1单格）</title>
+<style>
+  :root {
+    --bg: #0f172a;
+    --panel: #1e293b;
+    --panel-2: #0b1220;
+    --border: #334155;
+    --text: #f1f5f9;
+    --muted: #94a3b8;
+    --accent: #38bdf8;
+    --accent-2: #22c55e;
+    --warn: #f59e0b;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Microsoft YaHei", sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    height: 100vh;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    padding-bottom: 48px;
+  }
+  header {
+    padding: 10px 18px;
+    background: var(--panel-2);
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+  .h-left { display: flex; align-items: center; gap: 12px; }
+  .back-link {
+    color: var(--accent);
+    text-decoration: none;
+    font-size: 12.5px;
+    font-weight: 700;
+    padding: 4px 10px;
+    border-radius: 6px;
+    border: 1px solid rgba(56,189,248,0.35);
+    background: rgba(56,189,248,0.08);
+  }
+  .back-link:hover { background: rgba(56,189,248,0.18); }
+  header h1 { font-size: 15.5px; font-weight: 700; letter-spacing: 0.3px; }
+  .badges { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+  header .badge {
+    font-size: 12px; color: var(--accent-2);
+    background: rgba(34,197,94,0.12); border: 1px solid rgba(34,197,94,0.35);
+    padding: 3px 10px; border-radius: 999px;
+  }
+  header .badge-limit {
+    font-size: 12px; color: #fde68a;
+    background: rgba(245,158,11,0.16); border: 1px solid rgba(245,158,11,0.45);
+    padding: 3px 10px; border-radius: 999px; font-weight: 700;
+  }
+  .main { display: flex; flex: 1; overflow: hidden; }
+  .sidebar {
+    width: 360px; background: var(--panel); border-right: 1px solid var(--border);
+    padding: 14px; overflow-y: auto; display: flex; flex-direction: column; gap: 12px;
+  }
+  .section {
+    background: rgba(15,23,42,0.55); border: 1px solid var(--border);
+    border-radius: 10px; padding: 12px;
+  }
+  .section-title {
+    font-size: 13px; font-weight: 700; color: var(--accent);
+    margin-bottom: 10px; display: flex; justify-content: space-between; align-items: center;
+  }
+  .lock-tag {
+    font-size: 11px; color: #fbbf24; background: rgba(245,158,11,0.14);
+    border: 1px solid rgba(245,158,11,0.35); padding: 1px 7px; border-radius: 999px;
+  }
+  .tabs { display: flex; gap: 6px; margin-bottom: 10px; }
+  .tab {
+    flex: 1; padding: 7px 10px; border-radius: 8px; border: 1px solid var(--border);
+    background: var(--panel-2); color: var(--muted); cursor: pointer; font-size: 12px; font-weight: 600;
+  }
+  .tab.active { background: var(--accent); color: #0b1220; border-color: var(--accent); }
+  .row { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 8px; }
+  .row:last-child { margin-bottom: 0; }
+  .row label { font-size: 12px; color: var(--text); flex: 1; }
+  .row input[type="number"] {
+    width: 82px; padding: 5px 8px; border-radius: 6px;
+    border: 1px solid var(--border); background: var(--panel-2); color: var(--text);
+    font-size: 13px; text-align: right;
+  }
+  .row input[type="range"] { flex: 1.1; accent-color: var(--accent); }
+  .row .val { width: 54px; text-align: right; font-size: 12px; color: var(--accent); font-weight: 600; }
+  .check-row { display: flex; align-items: center; gap: 8px; margin-bottom: 7px; font-size: 12px; cursor: pointer; }
+  .presets { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+  .preset-btn {
+    padding: 6px 8px; border-radius: 6px; border: 1px solid var(--border);
+    background: var(--panel-2); color: var(--text); font-size: 12px; cursor: pointer;
+    transition: all .15s;
+  }
+  .preset-btn:hover { border-color: var(--warn); color: #fde68a; }
+  .btn-primary {
+    width: 100%; padding: 12px; border-radius: 10px; border: none;
+    background: linear-gradient(135deg, #0ea5e9, #22c55e);
+    color: #06121c; font-size: 14px; font-weight: 800; cursor: pointer;
+    box-shadow: 0 6px 20px rgba(14,165,233,0.28);
+  }
+  .btn-primary:hover { filter: brightness(1.08); }
+  .btn-sub {
+    width: 100%; padding: 8px; border-radius: 8px; border: 1px solid rgba(245,158,11,0.45);
+    background: rgba(245,158,11,0.1); color: #fde68a; font-size: 12px; cursor: pointer; font-weight: 600;
+  }
+  .btn-sub:hover { background: rgba(245,158,11,0.2); }
+  .viewer { flex: 1; position: relative; background: radial-gradient(circle at center, #172554 0%, #0b1220 75%); }
+  canvas { width: 100%; height: 100%; display: block; cursor: grab; }
+  canvas:active { cursor: grabbing; }
+  .hud {
+    position: absolute; top: 14px; left: 14px;
+    background: rgba(15,23,42,0.84); backdrop-filter: blur(8px);
+    border: 1px solid var(--border); border-radius: 10px; padding: 10px 14px;
+    font-size: 12px; line-height: 1.7; pointer-events: none;
+  }
+  .hud b { color: var(--accent); }
+  .hint {
+    position: absolute; bottom: 14px; right: 16px;
+    font-size: 12px; color: var(--muted);
+    background: rgba(15,23,42,0.75); padding: 6px 12px; border-radius: 8px;
+    border: 1px solid var(--border); pointer-events: none;
+  }
+  .hidden { display: none; }
+
+  .promo-bar {
+    position: fixed; left: 0; right: 0; bottom: 0; z-index: 999;
+    background: linear-gradient(90deg, #b45309, #d97706, #ea580c);
+    color: #fff; padding: 10px 16px;
+    display: flex; justify-content: center; align-items: center; flex-wrap: wrap; gap: 10px;
+    box-shadow: 0 -4px 18px rgba(0,0,0,0.35); font-size: 13px; font-weight: 700;
+  }
+  .promo-btn {
+    background: #fff; color: #b45309; border: none; border-radius: 999px;
+    padding: 4px 12px; font-size: 12px; font-weight: 800; cursor: pointer;
+  }
+  .modal-mask {
+    position: fixed; inset: 0; background: rgba(2,6,23,0.72); z-index: 1200;
+    display: none; align-items: center; justify-content: center; padding: 16px;
+  }
+  .modal-mask.show { display: flex; }
+  .modal-box {
+    width: 100%; max-width: 440px; background: #1e293b; border: 1px solid #f59e0b;
+    border-radius: 14px; padding: 22px; color: #f8fafc; box-shadow: 0 20px 50px rgba(0,0,0,0.5);
+  }
+  .modal-box h3 { font-size: 17px; color: #fbbf24; margin-bottom: 10px; }
+  .modal-box p { font-size: 13.5px; color: #cbd5e1; line-height: 1.65; margin-bottom: 12px; }
+  .modal-highlight {
+    background: rgba(245,158,11,0.14); border: 1px dashed #f59e0b;
+    border-radius: 10px; padding: 12px; font-size: 13.5px; font-weight: 700;
+    color: #fef3c7; margin-bottom: 16px; line-height: 1.6;
+  }
+  .modal-actions { display: flex; gap: 10px; justify-content: flex-end; }
+  .modal-actions button {
+    padding: 8px 14px; border-radius: 8px; border: none; font-size: 13px; font-weight: 700; cursor: pointer;
+  }
+  .m-copy { background: #f59e0b; color: #0f172a; }
+  .m-close { background: #334155; color: #e2e8f0; }
+
+  @media (max-width: 820px) {
+    body { height: auto; overflow: auto; }
+    .main { flex-direction: column; overflow: visible; }
+    .sidebar { width: 100%; border-right: none; border-bottom: 1px solid var(--border); }
+    .viewer { height: 420px; }
+  }
+</style>
+</head>
+<body>
+<header>
+  <div class="h-left">
+    <a class="back-link" href="./index.html">← 工具首页</a>
+    <h1>3D打印参数化收纳盒 · STL 一键生成器</h1>
+  </div>
+  <div class="badges">
+    <span class="badge-limit">免费体验版：限 1×1 标准单格导出</span>
+    <span class="badge">纯本地离线 · 零数据上传</span>
+  </div>
+</header>
+
+<div class="main">
+  <aside class="sidebar">
+    <div class="section">
+      <div class="section-title">
+        <span>1. 尺寸模式</span>
+        <span class="lock-tag">体验版限 1×1 单格</span>
+      </div>
+      <div class="tabs">
+        <button class="tab active" id="tabGrid" onclick="setMode('grid')">Gridfinity 1×1 (免费)</button>
+        <button class="tab" id="tabCustom" onclick="tryCustomMode()">自由长宽高 (完整版)</button>
+      </div>
+
+      <div id="gridControls">
+        <div class="row"><label>网格列数 (X × 42mm)</label><input type="range" id="gridX" min="1" max="6" value="1" oninput="onGridChange()"><span class="val" id="gridXVal">1 格</span></div>
+        <div class="row"><label>网格行数 (Y × 42mm)</label><input type="range" id="gridY" min="1" max="6" value="1" oninput="onGridChange()"><span class="val" id="gridYVal">1 格</span></div>
+        <div class="row"><label>高度单位 (U × 7mm)</label><input type="range" id="gridU" min="2" max="12" value="6" oninput="update()"><span class="val" id="gridUVal">6 U</span></div>
+      </div>
+
+      <div id="customControls" class="hidden">
+        <div class="row"><label>总长度 X (mm)</label><input type="number" id="lenX" value="41.5" min="25" max="250" step="1" oninput="tryCustomMode()"></div>
+        <div class="row"><label>总宽度 Y (mm)</label><input type="number" id="lenY" value="41.5" min="25" max="250" step="1" oninput="tryCustomMode()"></div>
+        <div class="row"><label>总高度 Z (mm)</label><input type="number" id="lenZ" value="42" min="12" max="150" step="1" oninput="tryCustomMode()"></div>
+      </div>
+    </div>
+
+    <div class="section">
+      <div class="section-title">
+        <span>2. 内部分隔与壁厚</span>
+        <span class="lock-tag">多格分隔需完整版</span>
+      </div>
+      <div class="row"><label>X 方向分格数</label><input type="range" id="divX" min="1" max="6" value="1" oninput="onDivChange()"><span class="val" id="divXVal">1 格</span></div>
+      <div class="row"><label>Y 方向分格数</label><input type="range" id="divY" min="1" max="6" value="1" oninput="onDivChange()"><span class="val" id="divYVal">1 格</span></div>
+      <div class="row"><label>外壳壁厚 (mm)</label><input type="number" id="wall" value="2.0" min="1.2" max="5.0" step="0.2" oninput="update()"></div>
+      <div class="row"><label>底板厚度 (mm)</label><input type="number" id="floor" value="2.4" min="1.6" max="8.0" step="0.2" oninput="update()"></div>
+      <div class="row"><label>内部隔板厚 (mm)</label><input type="number" id="divWall" value="1.4" min="0.8" max="4.0" step="0.2" oninput="update()"></div>
+    </div>
+
+    <div class="section">
+      <div class="section-title">3. 结构增强选项（免支撑打印）</div>
+      <label class="check-row"><input type="checkbox" id="optStackLip" checked onchange="update()"> 底部内缩堆叠脚（方便多盒稳定叠放）</label>
+      <label class="check-row"><input type="checkbox" id="optLabelTab" checked onchange="update()"> 前侧顶部标签条（方便贴螺丝规格贴纸）</label>
+    </div>
+
+    <div class="section">
+      <div class="section-title">4. 常用五金多格预设（完整版解锁）</div>
+      <div class="presets">
+        <button class="preset-btn" onclick="openUpgrade('「M2-M5螺丝 6格盒 (126×84mm)」属于多格自定义尺寸')">M2-M5螺丝 6格盒</button>
+        <button class="preset-btn" onclick="openUpgrade('「电子元器件 8格盒 (168×84mm)」属于多格自定义尺寸')">电子元器件 8格盒</button>
+        <button class="preset-btn" onclick="openUpgrade('「SD卡/喷嘴 4格盒 (84×84mm)」属于多格自定义尺寸')">SD卡/喷嘴 4格盒</button>
+        <button class="preset-btn" onclick="openUpgrade('「长柄工具/笔槽盒 (168×42mm)」属于自定义尺寸')">长柄工具/笔槽盒</button>
+      </div>
+    </div>
+
+    <button class="btn-primary" id="btnDownloadSTL" onclick="downloadSTL()">免费下载 1×1 标准单格 .STL 图纸</button>
+    <button class="btn-sub" onclick="openUpgrade('导出 OpenSCAD 参数化源码 (.scad) 为完整离线版专属功能')">导出 OpenSCAD 参数源码 (.scad) [完整版]</button>
+  </aside>
+
+  <main class="viewer">
+    <canvas id="view3d"></canvas>
+    <div class="hud" id="hudInfo"></div>
+    <div class="hint">左键拖拽 360° 旋转 ｜ 滚轮缩放 ｜ 导出后可直接拖入 Bambu Studio / Cura / OrcaSlicer 切片</div>
+  </main>
+</div>
+
+<div class="promo-bar">
+  <span>解锁无限完整离线版 → 闲鱼搜『皮都缓慢的沼虾』限时破零价 ¥1.99 自动拍</span>
+  <button class="promo-btn" id="barCopyBtn" onclick="copyShop('barCopyBtn')">复制店铺名</button>
+</div>
+
+<div class="modal-mask" id="upgradeModal" onclick="if(event.target===this) closeUpgrade()">
+  <div class="modal-box">
+    <h3>免费体验版额度已达上限</h3>
+    <p id="upgradeReason">免费体验版仅支持 1×1 标准单格（42mm Gridfinity）导出 STL。多格组合、自由长宽高定制与 OpenSCAD 源码导出请在完整离线版中使用。</p>
+    <div class="modal-highlight">
+      解锁无限完整离线版 → 闲鱼搜『皮都缓慢的沼虾』限时破零价 ¥1.99 自动拍
+    </div>
+    <div class="modal-actions">
+      <button class="m-copy" id="modalCopyBtn" onclick="copyShop('modalCopyBtn')">一键复制店铺名</button>
+      <button class="m-close" onclick="closeUpgrade()">继续体验 1×1 单格</button>
+    </div>
+  </div>
+</div>
+
+<script>
+let mode = 'grid';
+let rotX = -0.68, rotZ = 0.62, zoom = 1.0;
+let isDragging = false, lastX = 0, lastY = 0;
+let currentTriangles = [];
+let currentParams = {};
+
+function openUpgrade(reason) {
+  document.getElementById('upgradeReason').textContent =
+    (reason ? reason + '。' : '') +
+    '免费体验版限 1×1 标准单格导出 STL；升级完整离线版可自由定制任意长宽高（最大 250×250mm）、6×6 网格及任意内部分隔，永久离线可用。';
+  document.getElementById('upgradeModal').classList.add('show');
+}
+function closeUpgrade() {
+  document.getElementById('upgradeModal').classList.remove('show');
+}
+
+function copyShop(btnId) {
+  const txt = '皮都缓慢的沼虾';
+  const btn = document.getElementById(btnId);
+  const done = () => {
+    const old = btn.textContent;
+    btn.textContent = '已复制：皮都缓慢的沼虾';
+    setTimeout(() => btn.textContent = old, 2200);
+  };
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(txt).then(done).catch(() => fallbackCopy(txt, done));
+  } else {
+    fallbackCopy(txt, done);
+  }
+}
+function fallbackCopy(txt, done) {
+  const ta = document.createElement('textarea');
+  ta.value = txt;
+  document.body.appendChild(ta);
+  ta.select();
+  try { document.execCommand('copy'); done(); } catch (e) {}
+  document.body.removeChild(ta);
+}
+
+function setMode(m) {
+  if (m === 'custom') {
+    tryCustomMode();
+    return;
+  }
+  mode = 'grid';
+  document.getElementById('tabGrid').classList.add('active');
+  document.getElementById('tabCustom').classList.remove('active');
+  document.getElementById('gridControls').classList.remove('hidden');
+  document.getElementById('customControls').classList.add('hidden');
+  update();
+}
+
+function tryCustomMode() {
+  openUpgrade('「自由长宽高自定义尺寸」功能需解锁完整离线版');
+}
+
+function onGridChange() {
+  const gxEl = document.getElementById('gridX');
+  const gyEl = document.getElementById('gridY');
+  if (parseInt(gxEl.value, 10) > 1 || parseInt(gyEl.value, 10) > 1) {
+    gxEl.value = 1;
+    gyEl.value = 1;
+    openUpgrade('选择多格网格（大于 1×1）需解锁完整离线版');
+  }
+  update();
+}
+
+function onDivChange() {
+  const dxEl = document.getElementById('divX');
+  const dyEl = document.getElementById('divY');
+  if (parseInt(dxEl.value, 10) > 1 || parseInt(dyEl.value, 10) > 1) {
+    dxEl.value = 1;
+    dyEl.value = 1;
+    openUpgrade('内部多格分隔（大于 1×1）需解锁完整离线版');
+  }
+  update();
+}
+
+function getParams() {
+  const gx = 1;
+  const gy = 1;
+  const gu = parseInt(document.getElementById('gridU').value, 10);
+  document.getElementById('gridXVal').textContent = gx + ' 格';
+  document.getElementById('gridYVal').textContent = gy + ' 格';
+  document.getElementById('gridUVal').textContent = gu + ' U';
+  const W = gx * 42 - 0.5;
+  const D = gy * 42 - 0.5;
+  const H = gu * 7;
+
+  const divX = 1;
+  const divY = 1;
+  document.getElementById('divXVal').textContent = divX + ' 格';
+  document.getElementById('divYVal').textContent = divY + ' 格';
+
+  const wall = Math.max(1.0, Math.min(6.0, parseFloat(document.getElementById('wall').value) || 2.0));
+  const floor = Math.max(1.2, Math.min(10.0, parseFloat(document.getElementById('floor').value) || 2.4));
+  const divWall = Math.max(0.8, Math.min(5.0, parseFloat(document.getElementById('divWall').value) || 1.4));
+  const stackLip = document.getElementById('optStackLip').checked;
+  const labelTab = document.getElementById('optLabelTab').checked;
+  return { W, D, H, gx, gy, divX, divY, wall, floor, divWall, stackLip, labelTab };
+}
+
+function addBox(tris, x0, y0, z0, x1, y1, z1) {
+  if (x1 <= x0 || y1 <= y0 || z1 <= z0) return;
+  const p = [
+    [x0,y0,z0],[x1,y0,z0],[x1,y1,z0],[x0,y1,z0],
+    [x0,y0,z1],[x1,y0,z1],[x1,y1,z1],[x0,y1,z1]
+  ];
+  const faces = [
+    [0,3,2],[0,2,1],
+    [4,5,6],[4,6,7],
+    [0,1,5],[0,5,4],
+    [3,7,6],[3,6,2],
+    [0,4,7],[0,7,3],
+    [1,2,6],[1,6,5]
+  ];
+  for (const [a,b,c] of faces) {
+    tris.push([p[a], p[b], p[c]]);
+  }
+}
+
+function buildGeometry(p) {
+  const tris = [];
+  const baseFootH = p.stackLip ? 2.6 : 0;
+  const footInset = p.stackLip ? Math.min(p.wall + 0.4, 3.0) : 0;
+
+  if (p.stackLip) {
+    addBox(tris, footInset, footInset, 0, p.W - footInset, p.D - footInset, baseFootH);
+  }
+  const zFloor0 = baseFootH;
+  const zFloor1 = baseFootH + p.floor;
+  const zTop = Math.max(zFloor1 + 5, p.H);
+
+  addBox(tris, 0, 0, zFloor0, p.W, p.D, zFloor1);
+  addBox(tris, 0, 0, zFloor1, p.W, p.wall, zTop);
+  addBox(tris, 0, p.D - p.wall, zFloor1, p.W, p.D, zTop);
+  addBox(tris, 0, p.wall, zFloor1, p.wall, p.D - p.wall, zTop);
+  addBox(tris, p.W - p.wall, p.wall, zFloor1, p.W, p.D - p.wall, zTop);
+
+  const innerD = p.D - 2 * p.wall;
+  if (p.labelTab && innerD > 16) {
+    const tabD = Math.min(11, innerD * 0.28);
+    const tabH = 1.8;
+    addBox(tris, p.wall, p.wall, zTop - tabH, p.W - p.wall, p.wall + tabD, zTop);
+  }
+  return tris;
+}
+
+function estimateVolumeCm3(p) {
+  const outer = p.W * p.D * p.H;
+  const innerW = Math.max(0, p.W - 2 * p.wall);
+  const innerD = Math.max(0, p.D - 2 * p.wall);
+  const innerH = Math.max(0, p.H - p.floor - (p.stackLip ? 2.6 : 0));
+  const solidMm3 = outer - innerW * innerD * innerH;
+  return Math.max(1, solidMm3 / 1000);
+}
+
+function computeNormal(a, b, c) {
+  const ux = b[0] - a[0], uy = b[1] - a[1], uz = b[2] - a[2];
+  const vx = c[0] - a[0], vy = c[1] - a[1], vz = c[2] - a[2];
+  let nx = uy * vz - uz * vy;
+  let ny = uz * vx - ux * vz;
+  let nz = ux * vy - uy * vx;
+  const len = Math.hypot(nx, ny, nz) || 1;
+  return [nx / len, ny / len, nz / len];
+}
+
+function buildBinarySTL(tris) {
+  const buf = new ArrayBuffer(84 + tris.length * 50);
+  const view = new DataView(buf);
+  const header = "Gridfinity 1x1 Free Trial - Binary STL";
+  for (let i = 0; i < header.length && i < 80; i++) view.setUint8(i, header.charCodeAt(i));
+  view.setUint32(80, tris.length, true);
+  let off = 84;
+  for (const [a, b, c] of tris) {
+    const n = computeNormal(a, b, c);
+    view.setFloat32(off, n[0], true); off += 4;
+    view.setFloat32(off, n[1], true); off += 4;
+    view.setFloat32(off, n[2], true); off += 4;
+    for (const v of [a, b, c]) {
+      view.setFloat32(off, v[0], true); off += 4;
+      view.setFloat32(off, v[1], true); off += 4;
+      view.setFloat32(off, v[2], true); off += 4;
+    }
+    view.setUint16(off, 0, true); off += 2;
+  }
+  return buf;
+}
+
+function downloadSTL() {
+  const p = currentParams;
+  if (mode !== 'grid' || p.gx !== 1 || p.gy !== 1 || p.divX !== 1 || p.divY !== 1) {
+    openUpgrade('体验版仅支持 1×1 标准单格导出 STL');
+    return;
+  }
+  const buf = buildBinarySTL(currentTriangles);
+  const blob = new Blob([buf], { type: 'application/octet-stream' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = `Gridfinity_1x1_FreeTrial_${Math.round(p.H)}mm.stl`;
+  a.click();
+  setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+}
+
+function render3D() {
+  const canvas = document.getElementById('view3d');
+  const dpr = window.devicePixelRatio || 1;
+  const w = canvas.clientWidth, h = canvas.clientHeight;
+  if (canvas.width !== w * dpr || canvas.height !== h * dpr) {
+    canvas.width = w * dpr; canvas.height = h * dpr;
+  }
+  const ctx = canvas.getContext('2d');
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  ctx.clearRect(0, 0, w, h);
+
+  const p = currentParams;
+  const cx = p.W / 2, cy = p.D / 2, cz = p.H / 2;
+  const maxDim = Math.max(p.W, p.D, p.H, 40);
+  const scale = (Math.min(w, h) * 0.54 / maxDim) * zoom;
+
+  const cosZ = Math.cos(rotZ), sinZ = Math.sin(rotZ);
+  const cosX = Math.cos(rotX), sinX = Math.sin(rotX);
+
+  function project(v) {
+    const x = v[0] - cx, y = v[1] - cy, z = v[2] - cz;
+    const x1 = x * cosZ - y * sinZ;
+    const y1 = x * sinZ + y * cosZ;
+    const y2 = y1 * cosX - z * sinX;
+    const z2 = y1 * sinX + z * cosX;
+    return [w / 2 + x1 * scale, h / 2 - z2 * scale, y2];
+  }
+
+  const light = [0.45, -0.55, 0.72];
+  const drawList = [];
+  for (const [a, b, c] of currentTriangles) {
+    const n = computeNormal(a, b, c);
+    const pa = project(a), pb = project(b), pc = project(c);
+    const depth = (pa[2] + pb[2] + pc[2]) / 3;
+    const ndotl = Math.max(0.22, Math.min(1.0, Math.abs(n[0]*light[0] + n[1]*light[1] + n[2]*light[2]) * 0.85 + 0.25));
+    drawList.push({ pa, pb, pc, depth, ndotl });
+  }
+  drawList.sort((u, v) => u.depth - v.depth);
+
+  for (const t of drawList) {
+    const r = Math.round(32 + 40 * t.ndotl);
+    const g = Math.round(135 + 85 * t.ndotl);
+    const b = Math.round(195 + 55 * t.ndotl);
+    ctx.beginPath();
+    ctx.moveTo(t.pa[0], t.pa[1]);
+    ctx.lineTo(t.pb[0], t.pb[1]);
+    ctx.lineTo(t.pc[0], t.pc[1]);
+    ctx.closePath();
+    ctx.fillStyle = `rgb(${r},${g},${b})`;
+    ctx.fill();
+    ctx.strokeStyle = 'rgba(15,23,42,0.22)';
+    ctx.lineWidth = 0.6;
+    ctx.stroke();
+  }
+}
+
+function update() {
+  currentParams = getParams();
+  currentTriangles = buildGeometry(currentParams);
+  const vol = estimateVolumeCm3(currentParams);
+  const grams = (vol * 1.24 * 0.45).toFixed(1);
+  const mins = Math.max(15, Math.round(vol * 1.9));
+  document.getElementById('hudInfo').innerHTML =
+    `当前模式：<b>Gridfinity 1×1 免费体验单格</b><br>` +
+    `外形尺寸：<b>${currentParams.W.toFixed(1)} × ${currentParams.D.toFixed(1)} × ${currentParams.H.toFixed(1)} mm</b><br>` +
+    `STL 三角面：<b>${currentTriangles.length} 面（法向量已校准）</b><br>` +
+    `预估耗材：<b>约 ${grams} g PLA</b> ｜ 预计打印：<b>约 ${mins} 分钟</b>`;
+  render3D();
+}
+
+const canvas = document.getElementById('view3d');
+canvas.addEventListener('mousedown', e => { isDragging = true; lastX = e.clientX; lastY = e.clientY; });
+window.addEventListener('mouseup', () => isDragging = false);
+window.addEventListener('mousemove', e => {
+  if (!isDragging) return;
+  rotZ += (e.clientX - lastX) * 0.008;
+  rotX = Math.max(-1.45, Math.min(1.45, rotX + (e.clientY - lastY) * 0.008));
+  lastX = e.clientX; lastY = e.clientY;
+  render3D();
+});
+canvas.addEventListener('wheel', e => {
+  e.preventDefault();
+  zoom = Math.max(0.45, Math.min(2.4, zoom * (e.deltaY > 0 ? 0.92 : 1.08)));
+  render3D();
+}, { passive: false });
+window.addEventListener('resize', render3D);
+
+update();
+</script>
+</body>
+</html>

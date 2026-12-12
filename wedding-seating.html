@@ -1,0 +1,649 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>备婚宾客圆桌排座可视化拖拽工具（免费体验版 · 限2桌）</title>
+<style>
+  :root {
+    --primary: #be123c;
+    --primary-dark: #9f1239;
+    --gold: #b45309;
+    --bg: #fff1f2;
+    --card: #ffffff;
+    --border: #fecdd3;
+    --text: #1e293b;
+    --muted: #64748b;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: "Microsoft YaHei", "PingFang SC", Arial, sans-serif;
+    background: #f8fafc;
+    color: var(--text);
+    padding-bottom: 72px;
+  }
+  .topbar {
+    background: linear-gradient(135deg, #9f1239, #e11d48);
+    color: #fff;
+    padding: 13px 20px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 10px;
+    position: sticky;
+    top: 0;
+    z-index: 90;
+  }
+  .h-left { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+  .back-link {
+    color: #fff;
+    text-decoration: none;
+    font-size: 12.5px;
+    font-weight: 700;
+    padding: 4px 10px;
+    border-radius: 6px;
+    border: 1px solid rgba(255,255,255,0.42);
+    background: rgba(255,255,255,0.14);
+  }
+  .topbar h1 { margin: 0; font-size: 18px; }
+  .topbar small { display: block; font-size: 12px; opacity: 0.92; margin-top: 2px; }
+  .quota-pill {
+    background: #fef08a;
+    color: #854d0e;
+    font-size: 12px;
+    font-weight: 800;
+    padding: 4px 11px;
+    border-radius: 999px;
+  }
+  .top-actions { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+  .top-actions button {
+    border: none;
+    border-radius: 7px;
+    padding: 7px 13px;
+    font-size: 12.5px;
+    font-weight: 700;
+    cursor: pointer;
+    background: rgba(255,255,255,0.2);
+    color: #fff;
+  }
+  .top-actions button:hover { background: rgba(255,255,255,0.32); }
+  .top-actions button.solid { background: #fff; color: var(--primary-dark); }
+
+  .alert-bar { max-width: 1320px; margin: 12px auto 0; padding: 0 16px; }
+  .alert { padding: 10px 14px; border-radius: 8px; font-size: 13px; margin-bottom: 8px; font-weight: 600; }
+  .alert.ok { background: #ecfdf5; border: 1px solid #6ee7b7; color: #065f46; }
+  .alert.err { background: #fef2f2; border: 1px solid #fca5a5; color: #991b1b; }
+
+  .main {
+    max-width: 1320px;
+    margin: 12px auto 28px;
+    padding: 0 16px;
+    display: grid;
+    grid-template-columns: 330px 1fr;
+    gap: 18px;
+    align-items: start;
+  }
+  @media (max-width: 960px) { .main { grid-template-columns: 1fr; } }
+
+  .panel {
+    background: #fff;
+    border-radius: 12px;
+    padding: 15px;
+    box-shadow: 0 2px 10px rgba(15,23,42,0.06);
+    border: 1px solid #e2e8f0;
+  }
+  .panel h2 {
+    margin: 0 0 10px;
+    font-size: 15px;
+    color: var(--primary-dark);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  .stat-strip { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 12px; }
+  .stat-pill { background: #fff1f2; border: 1px solid #fecdd3; border-radius: 8px; padding: 8px; text-align: center; }
+  .stat-pill b { display: block; font-size: 18px; color: var(--primary); }
+  .stat-pill span { font-size: 11px; color: #64748b; }
+
+  input, select, textarea {
+    width: 100%; padding: 7px 9px; border: 1px solid #cbd5e1;
+    border-radius: 6px; font-size: 13px; font-family: inherit;
+  }
+  .row2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 8px; }
+  .btn-sm {
+    border: none; border-radius: 6px; padding: 7px 12px; font-size: 12.5px;
+    font-weight: 700; cursor: pointer; background: var(--primary); color: #fff;
+  }
+  .btn-sm.gray { background: #e2e8f0; color: #334155; }
+
+  .pool {
+    min-height: 170px; max-height: 360px; overflow-y: auto;
+    border: 2px dashed #cbd5e1; border-radius: 10px; padding: 8px;
+    background: #f8fafc; margin-top: 8px;
+  }
+  .pool.drag-over { border-color: var(--primary); background: #fff1f2; }
+
+  .guest-card {
+    background: #fff; border: 1px solid #e2e8f0; border-left: 4px solid #e11d48;
+    border-radius: 7px; padding: 7px 9px; margin-bottom: 6px; cursor: grab;
+    display: flex; justify-content: space-between; align-items: center; gap: 6px; font-size: 12.5px;
+  }
+  .guest-card:active { cursor: grabbing; }
+  .guest-card.g-male { border-left-color: #2563eb; }
+  .guest-card.g-female { border-left-color: #e11d48; }
+  .guest-card.g-friend { border-left-color: #059669; }
+  .guest-card.dup { background: #fef2f2; border-color: #ef4444; }
+  .guest-info b { font-size: 13px; }
+  .guest-info small { color: #64748b; display: block; font-size: 11px; }
+  .guest-ops { display: flex; gap: 4px; align-items: center; }
+  .del-x { background: transparent; border: none; color: #94a3b8; cursor: pointer; font-weight: 700; font-size: 14px; padding: 0 4px; }
+  .del-x:hover { color: #dc2626; }
+
+  .tables-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(275px, 1fr)); gap: 16px; }
+  .table-card {
+    background: #fff; border: 2px solid #e2e8f0; border-radius: 14px; padding: 13px;
+    box-shadow: 0 2px 8px rgba(15,23,42,0.05); transition: border-color .15s, background .15s;
+  }
+  .table-card.drag-over { border-color: var(--primary); background: #fff1f2; }
+  .table-card.over-cap { border-color: #dc2626; background: #fef2f2; }
+  .table-head {
+    display: flex; justify-content: space-between; align-items: center; gap: 6px;
+    margin-bottom: 8px; padding-bottom: 8px; border-bottom: 1px dashed #e2e8f0;
+  }
+  .table-name { font-weight: 800; font-size: 14px; border: 1px solid transparent; padding: 2px 4px; width: 135px; }
+  .table-name:focus { border-color: #cbd5e1; outline: none; }
+  .cap-badge { font-size: 12px; font-weight: 700; padding: 3px 8px; border-radius: 12px; background: #f1f5f9; color: #334155; }
+  .table-card.over-cap .cap-badge { background: #dc2626; color: #fff; }
+  .round-visual {
+    width: 78px; height: 78px; border-radius: 50%; border: 3px solid #fda4af; background: #fff1f2;
+    margin: 4px auto 10px; display: flex; flex-direction: column; align-items: center; justify-content: center;
+    font-size: 12px; font-weight: 700; color: var(--primary-dark);
+  }
+  .table-card.over-cap .round-visual { border-color: #dc2626; background: #fee2e2; color: #991b1b; }
+  .table-list { min-height: 90px; }
+
+  .add-lock-card {
+    background: #fffbeb; border: 2px dashed #f59e0b; border-radius: 14px; padding: 24px 16px;
+    display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center;
+    cursor: pointer; min-height: 220px; color: #92400e;
+  }
+  .add-lock-card:hover { background: #fef3c7; }
+  .add-lock-card b { font-size: 15px; margin-bottom: 6px; }
+  .add-lock-card span { font-size: 12.5px; line-height: 1.6; }
+
+  .promo-bar {
+    position: fixed; left: 0; right: 0; bottom: 0; z-index: 999;
+    background: linear-gradient(90deg, #b45309, #d97706, #ea580c);
+    color: #fff; padding: 10px 16px;
+    display: flex; justify-content: center; align-items: center; flex-wrap: wrap; gap: 10px;
+    box-shadow: 0 -4px 18px rgba(15,23,42,0.22); font-size: 13.5px; font-weight: 700;
+  }
+  .promo-btn {
+    background: #fff; color: #b45309; border: none; border-radius: 999px;
+    padding: 5px 14px; font-size: 12px; font-weight: 800; cursor: pointer;
+  }
+  .modal-mask {
+    position: fixed; inset: 0; background: rgba(15,23,42,0.68); z-index: 1200;
+    display: none; align-items: center; justify-content: center; padding: 16px;
+  }
+  .modal-mask.show { display: flex; }
+  .modal-box {
+    width: 100%; max-width: 450px; background: #fff; border: 2px solid #f59e0b;
+    border-radius: 14px; padding: 22px; color: #0f172a; box-shadow: 0 20px 50px rgba(15,23,42,0.35);
+  }
+  .modal-box h3 { margin: 0 0 10px; font-size: 17px; color: #b45309; }
+  .modal-box p { font-size: 13.5px; color: #334155; line-height: 1.65; margin: 0 0 12px; }
+  .modal-highlight {
+    background: #fffbeb; border: 1.5px dashed #d97706;
+    border-radius: 10px; padding: 12px; font-size: 13.5px; font-weight: 800;
+    color: #92400e; margin-bottom: 16px; line-height: 1.6;
+  }
+  .modal-actions { display: flex; gap: 10px; justify-content: flex-end; }
+  .modal-actions button { padding: 8px 14px; border-radius: 8px; border: none; font-size: 13px; font-weight: 700; cursor: pointer; }
+  .m-copy { background: #d97706; color: #fff; }
+  .m-close { background: #e2e8f0; color: #334155; }
+
+  /* 打印专用座位总表 + 免费体验水印 */
+  .print-only { display: none; }
+  @page { size: A4 portrait; margin: 12mm; }
+  @media print {
+    .topbar, .alert-bar, .main, .promo-bar, .modal-mask { display: none !important; }
+    .print-only { display: block !important; position: relative; }
+    .p-wm {
+      position: fixed; top: 38%; left: 50%; transform: translate(-50%, -50%) rotate(-24deg);
+      font-size: 28px; font-weight: 900; color: rgba(225, 29, 72, 0.16);
+      white-space: nowrap; pointer-events: none; z-index: 99;
+      border: 3px solid rgba(225, 29, 72, 0.16); padding: 10px 22px; border-radius: 12px;
+    }
+    .p-wm-banner {
+      text-align: center; font-size: 12px; font-weight: 700; color: #b45309;
+      border: 1px dashed #d97706; background: #fffbeb; padding: 6px 10px; margin-bottom: 10px; border-radius: 6px;
+    }
+    .p-title { text-align: center; font-size: 20px; font-weight: 800; margin-bottom: 10px; }
+    .p-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; }
+    .p-box { border: 1.5px solid #334155; border-radius: 8px; padding: 10px; break-inside: avoid; }
+    .p-box h3 { margin: 0 0 6px; font-size: 14px; border-bottom: 1px solid #cbd5e1; padding-bottom: 4px; }
+    .p-box ul { margin: 0; padding-left: 18px; font-size: 12.5px; line-height: 1.6; }
+  }
+</style>
+</head>
+<body>
+
+<div class="topbar">
+  <div class="h-left">
+    <a class="back-link" href="./index.html">← 工具首页</a>
+    <div>
+      <h1>备婚宾客圆桌排座可视化拖拽图</h1>
+      <small>纯本地离线 · 拖拽自由换座 · 超员/重名防错 · 免费体验版限 2 桌（导出带水印）</small>
+    </div>
+  </div>
+  <div class="top-actions">
+    <span class="quota-pill" id="quotaPill">免费体验：2 / 2 桌</span>
+    <button onclick="addTable()">+ 新增圆桌</button>
+    <button onclick="autoAssign()">一键按分组自动排座</button>
+    <button onclick="exportData()">导出JSON(带水印)</button>
+    <button onclick="document.getElementById('importFile').click()">导入JSON</button>
+    <input type="file" id="importFile" accept=".json" style="display:none" onchange="importData(event)">
+    <button class="solid" onclick="printSeats()">打印 A4 座位表(带水印)</button>
+  </div>
+</div>
+
+<div class="alert-bar" id="alertBar"></div>
+
+<div class="main">
+  <div class="panel">
+    <h2>宾客总控与待排池</h2>
+    <div class="stat-strip" id="statStrip"></div>
+
+    <div class="row2">
+      <input type="text" id="gName" placeholder="宾客姓名（如：张伟）">
+      <select id="gGroup">
+        <option value="男方亲友">男方亲友</option>
+        <option value="女方亲友">女方亲友</option>
+        <option value="同学好友">同学好友</option>
+        <option value="领导同事">领导同事</option>
+      </select>
+    </div>
+    <div class="row2">
+      <input type="number" id="gCount" value="1" min="1" max="10" placeholder="占座人数">
+      <input type="text" id="gNote" placeholder="备注（如：带小孩/素食）">
+    </div>
+    <button class="btn-sm" style="width:100%;margin-bottom:10px;" onclick="addGuest()">+ 添加宾客到待排池</button>
+
+    <details style="margin-bottom:10px;">
+      <summary style="font-size:12.5px;font-weight:700;color:#475569;cursor:pointer;">批量粘贴导入宾客名单（点此展开）</summary>
+      <textarea id="batchInput" rows="4" style="margin-top:6px;" placeholder="每行一位，空格分隔：姓名 分组 人数 备注&#10;例如：&#10;李明 同学好友 2 带家属&#10;王阿姨 女方亲友 1"></textarea>
+      <button class="btn-sm gray" style="width:100%;margin-top:6px;" onclick="batchAdd()">确认批量导入</button>
+    </details>
+
+    <h2 style="margin-top:6px;">
+      <span>待排宾客池（可拖入右侧圆桌）</span>
+      <span id="unassignedCount" style="font-size:12px;color:#64748b;">0人</span>
+    </h2>
+    <div class="pool" id="unassignedPool" ondragover="allowDrop(event, this)" ondragleave="leaveDrop(this)" ondrop="dropToTable(event, null, this)"></div>
+  </div>
+
+  <div>
+    <div class="tables-grid" id="tablesGrid"></div>
+  </div>
+</div>
+
+<div class="print-only" id="printArea"></div>
+
+<div class="promo-bar">
+  <span>解锁无限完整离线版 → 闲鱼搜『皮都缓慢的沼虾』限时破零价 ¥1.99 自动拍</span>
+  <button class="promo-btn" id="barCopyBtn" onclick="copyShop('barCopyBtn')">复制店铺名</button>
+</div>
+
+<div class="modal-mask" id="upgradeModal" onclick="if(event.target===this) closeUpgrade()">
+  <div class="modal-box">
+    <h3>已达免费体验版 2 桌上限</h3>
+    <p id="upgradeReason">免费体验版最多支持排 2 桌（导出与打印带体验水印）。完整离线版不限桌数（20桌/50桌轻松排）、无水印高清打印，还附赠《婚礼预算与礼金随礼防错汇总 Excel 表》！</p>
+    <div class="modal-highlight">
+      解锁无限完整离线版 → 闲鱼搜『皮都缓慢的沼虾』限时破零价 ¥1.99 自动拍
+    </div>
+    <div class="modal-actions">
+      <button class="m-copy" id="modalCopyBtn" onclick="copyShop('modalCopyBtn')">一键复制店铺名</button>
+      <button class="m-close" onclick="closeUpgrade()">继续体验 2 桌</button>
+    </div>
+  </div>
+</div>
+
+<script>
+const MAX_FREE_TABLES = 2;
+const STORAGE_KEY = 'wedding_seat_planner_free_v1';
+
+let state = {
+  tables: [
+    { id: 't1', name: '1号 主桌（双方父母）', cap: 10 },
+    { id: 't2', name: '2号 亲友好友桌', cap: 10 }
+  ],
+  guests: [
+    { id: 'g1', name: '男方父母', group: '男方亲友', count: 2, note: '主桌主位', tableId: 't1' },
+    { id: 'g2', name: '女方父母', group: '女方亲友', count: 2, note: '主桌主位', tableId: 't1' },
+    { id: 'g3', name: '证婚人夫妇', group: '领导同事', count: 2, note: '主桌', tableId: 't1' },
+    { id: 'g4', name: '陈大伯一家', group: '男方亲友', count: 3, note: '需儿童椅', tableId: 't2' },
+    { id: 'g5', name: '大学室友-周洋', group: '同学好友', count: 2, note: '带女友', tableId: null },
+    { id: 'g6', name: '发小-刘畅', group: '同学好友', count: 1, note: '伴郎', tableId: null },
+    { id: 'g7', name: '部门王经理', group: '领导同事', count: 1, note: '不饮酒', tableId: null }
+  ]
+};
+
+try {
+  const saved = localStorage.getItem(STORAGE_KEY);
+  if (saved) {
+    const parsed = JSON.parse(saved);
+    if (parsed && Array.isArray(parsed.tables) && Array.isArray(parsed.guests)) {
+      if (parsed.tables.length > MAX_FREE_TABLES) {
+        const keepIds = new Set(parsed.tables.slice(0, MAX_FREE_TABLES).map(t => t.id));
+        parsed.tables = parsed.tables.slice(0, MAX_FREE_TABLES);
+        parsed.guests.forEach(g => { if (g.tableId && !keepIds.has(g.tableId)) g.tableId = null; });
+      }
+      state = parsed;
+    }
+  }
+} catch (e) {}
+
+function openUpgrade(msg) {
+  document.getElementById('upgradeReason').textContent =
+    (msg ? msg + '。' : '') +
+    '免费体验版最多排 2 桌且导出带体验水印。完整离线版支持无限圆桌、无水印高清 A4 迎宾座位总表打印，并附赠《婚礼礼金随礼记账防错 Excel 表》。';
+  document.getElementById('upgradeModal').classList.add('show');
+}
+function closeUpgrade() {
+  document.getElementById('upgradeModal').classList.remove('show');
+}
+
+function copyShop(btnId) {
+  const txt = '皮都缓慢的沼虾';
+  const btn = document.getElementById(btnId);
+  const done = () => {
+    const old = btn.textContent;
+    btn.textContent = '已复制：皮都缓慢的沼虾';
+    setTimeout(() => btn.textContent = old, 2200);
+  };
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(txt).then(done).catch(() => fallbackCopy(txt, done));
+  } else {
+    fallbackCopy(txt, done);
+  }
+}
+function fallbackCopy(txt, done) {
+  const ta = document.createElement('textarea');
+  ta.value = txt;
+  document.body.appendChild(ta);
+  ta.select();
+  try { document.execCommand('copy'); done(); } catch (e) {}
+  document.body.removeChild(ta);
+}
+
+function save() {
+  try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {}
+}
+
+function uid(prefix) {
+  return prefix + '_' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+}
+
+function groupClass(g) {
+  if (g.includes('男')) return 'g-male';
+  if (g.includes('女')) return 'g-female';
+  return 'g-friend';
+}
+
+function addGuest() {
+  const name = document.getElementById('gName').value.trim();
+  if (!name) return;
+  const group = document.getElementById('gGroup').value;
+  const count = Math.max(1, Number(document.getElementById('gCount').value) || 1);
+  const note = document.getElementById('gNote').value.trim();
+  state.guests.push({ id: uid('g'), name, group, count, note, tableId: null });
+  document.getElementById('gName').value = '';
+  document.getElementById('gCount').value = '1';
+  document.getElementById('gNote').value = '';
+  save(); render();
+}
+
+function batchAdd() {
+  const txt = document.getElementById('batchInput').value.trim();
+  if (!txt) return;
+  txt.split(/\r?\n/).forEach(line => {
+    const parts = line.trim().split(/\s+/);
+    if (!parts[0]) return;
+    state.guests.push({
+      id: uid('g'),
+      name: parts[0],
+      group: parts[1] || '同学好友',
+      count: Math.max(1, Number(parts[2]) || 1),
+      note: parts.slice(3).join(' '),
+      tableId: null
+    });
+  });
+  document.getElementById('batchInput').value = '';
+  save(); render();
+}
+
+function removeGuest(gid) {
+  state.guests = state.guests.filter(g => g.id !== gid);
+  save(); render();
+}
+
+function addTable() {
+  if (state.tables.length >= MAX_FREE_TABLES) {
+    openUpgrade(`当前已达免费体验版 ${MAX_FREE_TABLES} 桌上限，无法继续新增第 ${state.tables.length + 1} 桌`);
+    return;
+  }
+  const n = state.tables.length + 1;
+  state.tables.push({ id: uid('t'), name: `${n}号 备用亲友桌`, cap: 10 });
+  save(); render();
+}
+
+function removeTable(tid) {
+  state.guests.forEach(g => { if (g.tableId === tid) g.tableId = null; });
+  state.tables = state.tables.filter(t => t.id !== tid);
+  save(); render();
+}
+
+function updateTableName(tid, val) {
+  const t = state.tables.find(x => x.id === tid);
+  if (t) { t.name = val; save(); }
+}
+
+function updateTableCap(tid, val) {
+  const t = state.tables.find(x => x.id === tid);
+  if (t) { t.cap = Math.max(1, Number(val) || 10); save(); render(); }
+}
+
+function allowDrop(ev, el) { ev.preventDefault(); el.classList.add('drag-over'); }
+function leaveDrop(el) { el.classList.remove('drag-over'); }
+function dragStart(ev, gid) { ev.dataTransfer.setData('text/plain', gid); }
+function dropToTable(ev, tid, el) {
+  ev.preventDefault();
+  el.classList.remove('drag-over');
+  const gid = ev.dataTransfer.getData('text/plain');
+  const g = state.guests.find(x => x.id === gid);
+  if (g) { g.tableId = tid; save(); render(); }
+}
+
+function moveGuestQuick(gid, tid) {
+  const g = state.guests.find(x => x.id === gid);
+  if (g) { g.tableId = tid || null; save(); render(); }
+}
+
+function autoAssign() {
+  const unseated = state.guests.filter(g => !g.tableId);
+  unseated.forEach(g => {
+    const usedMap = {};
+    state.tables.forEach(t => usedMap[t.id] = 0);
+    state.guests.forEach(x => { if (x.tableId && usedMap[x.tableId] !== undefined) usedMap[x.tableId] += x.count; });
+
+    let target = state.tables.find(t => t.name.includes(g.group.slice(0, 2)) && (usedMap[t.id] + g.count <= t.cap));
+    if (!target) {
+      target = state.tables.find(t => usedMap[t.id] + g.count <= t.cap);
+    }
+    if (target) g.tableId = target.id;
+  });
+  save(); render();
+}
+
+function renderGuestCard(g, dupSet) {
+  const isDup = dupSet.has(g.name);
+  const tableOpts = `<option value="">待排池</option>` + state.tables.map(t =>
+    `<option value="${t.id}" ${g.tableId === t.id ? 'selected' : ''}>${t.name.slice(0, 8)}</option>`
+  ).join('');
+  return `
+    <div class="guest-card ${groupClass(g.group)} ${isDup ? 'dup' : ''}" draggable="true" ondragstart="dragStart(event,'${g.id}')">
+      <div class="guest-info">
+        <b>${g.name}（${g.count}人）${isDup ? ' [重名!]' : ''}</b>
+        <small>${g.group}${g.note ? ' · ' + g.note : ''}</small>
+      </div>
+      <div class="guest-ops">
+        <select style="width:76px;padding:3px;font-size:11px;" onchange="moveGuestQuick('${g.id}', this.value)">${tableOpts}</select>
+        <button class="del-x" title="删除" onclick="removeGuest('${g.id}')">×</button>
+      </div>
+    </div>
+  `;
+}
+
+function render() {
+  const nameCount = {};
+  state.guests.forEach(g => { nameCount[g.name] = (nameCount[g.name] || 0) + 1; });
+  const dupSet = new Set(Object.keys(nameCount).filter(k => nameCount[k] > 1));
+
+  let totalPeople = 0, seatedPeople = 0, totalCap = 0;
+  const overTables = [];
+  state.tables.forEach(t => {
+    totalCap += t.cap;
+    const seated = state.guests.filter(g => g.tableId === t.id).reduce((s, g) => s + g.count, 0);
+    if (seated > t.cap) overTables.push(`${t.name}(${seated}/${t.cap}人)`);
+  });
+  state.guests.forEach(g => {
+    totalPeople += g.count;
+    if (g.tableId) seatedPeople += g.count;
+  });
+
+  document.getElementById('quotaPill').textContent = `免费体验：${state.tables.length} / ${MAX_FREE_TABLES} 桌`;
+
+  const alerts = [];
+  if (overTables.length) alerts.push(`<div class="alert err">超员预警：以下圆桌已超出额定座位数，请拖拽调整 → ${overTables.join('、')}</div>`);
+  if (dupSet.size) alerts.push(`<div class="alert err">重名防错提醒：检测到重复宾客姓名（请核对是否重复录入）→ ${Array.from(dupSet).join('、')}</div>`);
+  if (!alerts.length) {
+    alerts.push(`<div class="alert ok">防错检查通过：当前无超员圆桌、无重名宾客。共 ${state.tables.length} 桌（体验上限 ${MAX_FREE_TABLES} 桌，总容量 ${totalCap} 人），已安排 ${seatedPeople} 人，待排 ${totalPeople - seatedPeople} 人。</div>`);
+  }
+  document.getElementById('alertBar').innerHTML = alerts.join('');
+
+  document.getElementById('statStrip').innerHTML = `
+    <div class="stat-pill"><b>${totalPeople}</b><span>总宾客(人)</span></div>
+    <div class="stat-pill"><b>${seatedPeople}</b><span>已入座(人)</span></div>
+    <div class="stat-pill"><b>${totalPeople - seatedPeople}</b><span>待排座(人)</span></div>
+  `;
+
+  const unseated = state.guests.filter(g => !g.tableId);
+  document.getElementById('unassignedCount').textContent = unseated.reduce((s, g) => s + g.count, 0) + '人';
+  document.getElementById('unassignedPool').innerHTML = unseated.length
+    ? unseated.map(g => renderGuestCard(g, dupSet)).join('')
+    : '<div style="text-align:center;color:#94a3b8;font-size:12px;padding:30px 0;">全部宾客已入座，可拖回此处取消排座</div>';
+
+  const tableCards = state.tables.map(t => {
+    const list = state.guests.filter(g => g.tableId === t.id);
+    const used = list.reduce((s, g) => s + g.count, 0);
+    const isOver = used > t.cap;
+    return `
+      <div class="table-card ${isOver ? 'over-cap' : ''}" ondragover="allowDrop(event,this)" ondragleave="leaveDrop(this)" ondrop="dropToTable(event,'${t.id}',this)">
+        <div class="table-head">
+          <input class="table-name" value="${t.name}" onchange="updateTableName('${t.id}',this.value)">
+          <div style="display:flex;align-items:center;gap:4px;">
+            <span class="cap-badge">${used} / ${t.cap} 人</span>
+            <input type="number" value="${t.cap}" min="1" max="20" title="本桌座位数" style="width:46px;padding:3px;font-size:12px;" onchange="updateTableCap('${t.id}',this.value)">
+            <button class="del-x" title="删除此桌" onclick="removeTable('${t.id}')">×</button>
+          </div>
+        </div>
+        <div class="round-visual">
+          <span>${isOver ? '已超员!' : (t.cap - used === 0 ? '已满座' : '余 ' + (t.cap - used) + ' 位')}</span>
+          <small style="font-weight:400;">${used}人入座</small>
+        </div>
+        <div class="table-list">
+          ${list.length ? list.map(g => renderGuestCard(g, dupSet)).join('') : '<div style="text-align:center;color:#cbd5e1;font-size:12px;padding:24px 0;">将宾客拖入此圆桌</div>'}
+        </div>
+      </div>
+    `;
+  }).join('');
+
+  const lockCard = `
+    <div class="add-lock-card" onclick="addTable()">
+      <b>+ 解锁第 3 桌及无限圆桌</b>
+      <span>免费体验版限排 2 桌<br>闲鱼搜『皮都缓慢的沼虾』¥1.99<br>解锁无限圆桌 + 无水印打印 + 礼金防错表</span>
+    </div>
+  `;
+
+  document.getElementById('tablesGrid').innerHTML = tableCards + lockCard;
+}
+
+function printSeats() {
+  const html = `
+    <div class="p-wm">免费体验版水印 · 闲鱼搜『皮都缓慢的沼虾』¥1.99去水印</div>
+    <div class="p-wm-banner">【免费体验版打印水印】解锁无限圆桌 + 无水印高清打印 → 闲鱼搜『皮都缓慢的沼虾』限时破零价 ¥1.99 自动拍</div>
+    <div class="p-title">婚礼现场宾客座位总表（免费体验水印版）</div>
+    <div class="p-grid">
+      ${state.tables.map(t => {
+        const list = state.guests.filter(g => g.tableId === t.id);
+        const used = list.reduce((s, g) => s + g.count, 0);
+        return `<div class="p-box">
+          <h3>${t.name}（共 ${used} / ${t.cap} 人）</h3>
+          <ul>
+            ${list.length ? list.map(g => `<li><b>${g.name}</b>（${g.count}人 · ${g.group}${g.note ? ' · ' + g.note : ''}）</li>`).join('') : '<li>暂无安排</li>'}
+          </ul>
+        </div>`;
+      }).join('')}
+    </div>
+  `;
+  document.getElementById('printArea').innerHTML = html;
+  window.print();
+}
+
+function exportData() {
+  const payload = {
+    _trial_watermark: "【免费体验版导出水印】解锁无限完整离线版 → 闲鱼搜『皮都缓慢的沼虾』限时破零价 ¥1.99 自动拍",
+    tables: state.tables,
+    guests: state.guests
+  };
+  const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = '婚礼排座方案备份_体验版带水印.json';
+  a.click();
+}
+
+function importData(ev) {
+  const file = ev.target.files[0];
+  ev.target.value = '';
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = e => {
+    try {
+      const obj = JSON.parse(e.target.result);
+      if (obj.tables && obj.guests) {
+        if (obj.tables.length > MAX_FREE_TABLES) {
+          const keepIds = new Set(obj.tables.slice(0, MAX_FREE_TABLES).map(t => t.id));
+          state = {
+            tables: obj.tables.slice(0, MAX_FREE_TABLES),
+            guests: obj.guests.map(g => keepIds.has(g.tableId) ? g : Object.assign({}, g, { tableId: null }))
+          };
+          save(); render();
+          openUpgrade(`导入的方案包含 ${obj.tables.length} 桌，免费体验版仅保留前 ${MAX_FREE_TABLES} 桌`);
+        } else {
+          state = { tables: obj.tables, guests: obj.guests };
+          save(); render();
+        }
+      }
+    } catch (err) {}
+  };
+  reader.readAsText(file);
+}
+
+render();
+</script>
+</body>
+</html>
