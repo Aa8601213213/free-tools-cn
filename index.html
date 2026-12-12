@@ -3,134 +3,244 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>实用效率小工具 · 纯离线免费体验站</title>
+<title>备婚宾客圆桌排座可视化工具 · 拖拽防错 · 纯本地离线</title>
 <style>
   :root {
-    --bg: #f8fafc;
+    --ivory: #fdfaf5;
+    --cream: #f7efe2;
     --card: #ffffff;
-    --text: #0f172a;
-    --muted: #64748b;
-    --border: #e2e8f0;
-    --blue: #2563eb;
-    --cyan: #0891b2;
-    --rose: #e11d48;
-    --amber: #f59e0b;
+    --burgundy: #5c1d2e;
+    --rose: #8f2d46;
+    --gold: #b88a44;
+    --gold-light: #e7d2aa;
+    --gold-soft: #fbf5e9;
+    --ink: #2b1d1f;
+    --muted: #6e5a5d;
+    --border: #eadbc6;
   }
   * { box-sizing: border-box; margin: 0; padding: 0; }
   body {
-    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Microsoft YaHei", "PingFang SC", sans-serif;
-    background: var(--bg);
-    color: var(--text);
-    line-height: 1.6;
-    padding-bottom: 84px;
+    font-family: "PingFang SC", "Microsoft YaHei", -apple-system, BlinkMacSystemFont, sans-serif;
+    background: var(--ivory);
+    color: var(--ink);
+    line-height: 1.65;
+    padding-bottom: 86px;
   }
   .hero {
-    background: linear-gradient(135deg, #0f172a 0%, #1e3a8a 60%, #0e7490 100%);
-    color: #fff;
-    padding: 48px 20px 42px;
+    position: relative;
+    background: radial-gradient(circle at 20% 15%, rgba(231, 210, 170, 0.35), transparent 52%),
+                radial-gradient(circle at 85% 20%, rgba(184, 138, 68, 0.22), transparent 48%),
+                linear-gradient(155deg, #4b1525 0%, #6d1f35 55%, #8c3448 100%);
+    color: #fffaf2;
+    padding: 58px 20px 64px;
     text-align: center;
+    border-bottom: 3px solid var(--gold);
   }
+  .hero-inner { max-width: 780px; margin: 0 auto; }
   .hero-badge {
     display: inline-block;
-    background: rgba(255,255,255,0.14);
-    border: 1px solid rgba(255,255,255,0.28);
-    padding: 4px 14px;
+    background: rgba(255, 248, 232, 0.14);
+    border: 1px solid rgba(231, 210, 170, 0.55);
+    color: #f6e3be;
+    padding: 5px 16px;
     border-radius: 999px;
     font-size: 12.5px;
-    margin-bottom: 14px;
-    letter-spacing: 0.3px;
+    letter-spacing: 0.8px;
+    margin-bottom: 18px;
   }
-  .hero h1 { font-size: 28px; font-weight: 800; margin-bottom: 10px; }
-  .hero p { font-size: 14.5px; color: #cbd5e1; max-width: 640px; margin: 0 auto; }
+  .hero h1 {
+    font-family: "Songti SC", "STSong", "Noto Serif SC", "Microsoft YaHei", serif;
+    font-size: clamp(28px, 4.5vw, 40px);
+    font-weight: 700;
+    letter-spacing: 1px;
+    margin-bottom: 14px;
+    line-height: 1.3;
+  }
+  .hero p {
+    font-size: 15.5px;
+    color: #f3e4d6;
+    max-width: 620px;
+    margin: 0 auto 28px;
+  }
+  .cta-group {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 14px;
+    margin-bottom: 26px;
+  }
+  .btn-primary {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    background: linear-gradient(135deg, #d8b26e 0%, #b88a44 100%);
+    color: #2b1610;
+    text-decoration: none;
+    font-size: 16px;
+    font-weight: 800;
+    padding: 14px 32px;
+    border-radius: 999px;
+    box-shadow: 0 10px 26px rgba(34, 10, 15, 0.34);
+    transition: transform .18s ease, filter .18s ease;
+  }
+  .btn-primary:hover { transform: translateY(-2px); filter: brightness(1.06); }
+  .btn-secondary {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    color: #f7e6c4;
+    text-decoration: none;
+    font-size: 14px;
+    font-weight: 600;
+    padding: 13px 22px;
+    border-radius: 999px;
+    border: 1px solid rgba(231, 210, 170, 0.52);
+    background: rgba(255, 255, 255, 0.08);
+    transition: background .18s ease;
+  }
+  .btn-secondary:hover { background: rgba(255, 255, 255, 0.16); }
   .trust-row {
     display: flex;
     justify-content: center;
     flex-wrap: wrap;
-    gap: 12px;
-    margin-top: 20px;
+    gap: 10px;
     font-size: 12.5px;
-    color: #e2e8f0;
+    color: #f3dec1;
   }
   .trust-item {
-    background: rgba(15,23,42,0.35);
-    padding: 5px 12px;
-    border-radius: 8px;
-    border: 1px solid rgba(255,255,255,0.14);
+    background: rgba(43, 12, 20, 0.34);
+    border: 1px solid rgba(231, 210, 170, 0.26);
+    padding: 5px 13px;
+    border-radius: 999px;
   }
+
   .wrap {
-    max-width: 1080px;
-    margin: -20px auto 32px;
+    max-width: 980px;
+    margin: -26px auto 36px;
     padding: 0 18px;
+    position: relative;
+    z-index: 2;
   }
-  .grid {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
-    gap: 20px;
-  }
-  .card {
+  .highlight-card {
     background: var(--card);
     border: 1px solid var(--border);
-    border-radius: 16px;
+    border-radius: 20px;
+    padding: 28px 26px;
+    box-shadow: 0 14px 36px rgba(92, 29, 46, 0.08);
+    margin-bottom: 24px;
+  }
+  .section-kicker {
+    display: inline-block;
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--gold);
+    background: var(--gold-soft);
+    border: 1px solid var(--gold-light);
+    padding: 3px 12px;
+    border-radius: 999px;
+    margin-bottom: 10px;
+  }
+  .section-title {
+    font-size: 22px;
+    font-weight: 800;
+    color: var(--burgundy);
+    margin-bottom: 16px;
+  }
+  .features {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 16px;
+  }
+  .feat {
+    background: var(--ivory);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 18px 16px;
+  }
+  .feat-num {
+    display: inline-block;
+    font-size: 12px;
+    font-weight: 800;
+    color: var(--burgundy);
+    background: #f5e2e6;
+    padding: 2px 9px;
+    border-radius: 999px;
+    margin-bottom: 8px;
+  }
+  .feat h3 {
+    font-size: 15.5px;
+    color: var(--burgundy);
+    margin-bottom: 6px;
+  }
+  .feat p {
+    font-size: 13px;
+    color: var(--muted);
+  }
+
+  .compare-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    gap: 18px;
+    margin-bottom: 24px;
+  }
+  .plan {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 18px;
     padding: 24px 22px;
-    box-shadow: 0 8px 24px rgba(15,23,42,0.06);
+    box-shadow: 0 8px 24px rgba(92, 29, 46, 0.05);
     display: flex;
     flex-direction: column;
-    transition: transform .18s ease, box-shadow .18s ease;
   }
-  .card:hover {
-    transform: translateY(-3px);
-    box-shadow: 0 14px 32px rgba(15,23,42,0.1);
+  .plan.pro {
+    border: 2px solid var(--gold);
+    background: linear-gradient(180deg, #fffdf9 0%, #fcf6ea 100%);
   }
-  .card-tag {
+  .plan-tag {
     display: inline-block;
     width: fit-content;
     font-size: 12px;
     font-weight: 700;
     padding: 3px 10px;
     border-radius: 999px;
-    margin-bottom: 12px;
+    margin-bottom: 10px;
   }
-  .tag-3d { background: #e0f2fe; color: #0369a1; }
-  .tag-fin { background: #dcfce7; color: #15803d; }
-  .tag-wed { background: #ffe4e6; color: #be123c; }
-  .card h2 { font-size: 19px; font-weight: 800; margin-bottom: 8px; }
-  .card .desc { font-size: 13.5px; color: var(--muted); margin-bottom: 14px; flex: 1; }
-  .quota-box {
-    background: #f8fafc;
-    border: 1px dashed #cbd5e1;
-    border-radius: 10px;
-    padding: 10px 12px;
-    font-size: 12.5px;
-    color: #334155;
-    margin-bottom: 16px;
+  .plan-tag.free { background: #f3ece2; color: #6e5a5d; }
+  .plan-tag.full { background: #f6e3be; color: #7a5216; }
+  .plan h3 { font-size: 18px; color: var(--burgundy); margin-bottom: 10px; }
+  .plan ul { list-style: none; flex: 1; margin-bottom: 18px; }
+  .plan li {
+    font-size: 13.5px;
+    color: #4a3538;
+    padding: 5px 0;
+    border-bottom: 1px dashed #efe3d2;
   }
-  .quota-box b { color: #0f172a; }
-  .btn-go {
+  .plan li:last-child { border-bottom: none; }
+  .btn-card {
     display: block;
     text-align: center;
     text-decoration: none;
-    padding: 11px 16px;
-    border-radius: 10px;
-    font-size: 14px;
+    padding: 12px 16px;
+    border-radius: 12px;
+    font-size: 14.5px;
     font-weight: 700;
-    color: #fff;
     transition: filter .15s;
   }
-  .btn-go:hover { filter: brightness(1.08); }
-  .btn-3d { background: linear-gradient(135deg, #0284c7, #0ea5e9); }
-  .btn-fin { background: linear-gradient(135deg, #059669, #10b981); }
-  .btn-wed { background: linear-gradient(135deg, #be123c, #e11d48); }
+  .btn-card:hover { filter: brightness(1.06); }
+  .btn-card.rose { background: linear-gradient(135deg, #6d1f35, #9a2f4a); color: #fff; }
+  .btn-card.gold { background: linear-gradient(135deg, #c99b52, #a67831); color: #fff; cursor: pointer; border: none; width: 100%; }
 
-  .faq {
-    margin-top: 28px;
-    background: #fff;
+  .privacy-box {
+    background: var(--card);
     border: 1px solid var(--border);
-    border-radius: 14px;
+    border-radius: 16px;
     padding: 20px 22px;
+    font-size: 13.5px;
+    color: var(--muted);
   }
-  .faq h3 { font-size: 16px; margin-bottom: 10px; }
-  .faq ul { padding-left: 20px; font-size: 13.5px; color: #475569; }
-  .faq li { margin-bottom: 6px; }
+  .privacy-box b { color: var(--burgundy); }
 
   .promo-bar {
     position: fixed;
@@ -138,112 +248,137 @@
     right: 0;
     bottom: 0;
     z-index: 999;
-    background: linear-gradient(90deg, #b45309, #d97706, #ea580c);
-    color: #fff;
-    padding: 11px 16px;
+    background: linear-gradient(90deg, #4b1525, #7b243b, #a67831);
+    color: #fffaf2;
+    padding: 12px 16px;
     display: flex;
     justify-content: center;
     align-items: center;
     flex-wrap: wrap;
     gap: 10px;
-    box-shadow: 0 -4px 18px rgba(15,23,42,0.22);
+    box-shadow: 0 -6px 20px rgba(43, 12, 20, 0.22);
     font-size: 13.5px;
     font-weight: 700;
   }
   .promo-btn {
-    background: #fff;
-    color: #b45309;
+    background: #fff6e5;
+    color: #5c1d2e;
     border: none;
     border-radius: 999px;
-    padding: 5px 14px;
+    padding: 6px 15px;
     font-size: 12.5px;
     font-weight: 800;
     cursor: pointer;
   }
-  .promo-btn:hover { background: #fef3c7; }
+  .promo-btn:hover { background: #f6e3be; }
 </style>
 </head>
 <body>
 <section class="hero">
-  <div class="hero-badge">纯前端本地离线运行 · 零数据上传 · 打开即用</div>
-  <h1>实用效率小工具 · 免费体验站</h1>
-  <p>3 款高频实用工具在线免费体验，所有计算均在你的浏览器本地完成，不上传任何隐私文件与财务数据。</p>
-  <div class="trust-row">
-    <span class="trust-item">100% 离线计算</span>
-    <span class="trust-item">零外部 CDN 依赖</span>
-    <span class="trust-item">免注册免登录</span>
-    <span class="trust-item">电脑 / 手机浏览器直开</span>
+  <div class="hero-inner">
+    <div class="hero-badge">婚礼筹备专属 · 纯本地离线运行 · 宾客隐私零上传</div>
+    <h1>备婚宾客圆桌排座可视化工具</h1>
+    <p>告别 Excel 反复改表漏人与算错座位的崩溃体验。鼠标拖拽圆桌换座、超员与重名实时红灯预警，一键输出酒店现场 A4 迎宾座位总表。</p>
+    <div class="cta-group">
+      <a class="btn-primary" href="./wedding-seating.html">立即免费体验排座 →</a>
+      <a class="btn-secondary" href="#compare">查看体验版与完整版区别</a>
+    </div>
+    <div class="trust-row">
+      <span class="trust-item">100% 浏览器本地离线</span>
+      <span class="trust-item">免注册免登录直开</span>
+      <span class="trust-item">支持拖拽换座与分组落座</span>
+      <span class="trust-item">电脑 / 平板即开即用</span>
+    </div>
   </div>
 </section>
 
 <main class="wrap">
-  <div class="grid">
-    <article class="card">
-      <span class="card-tag tag-3d">3D 打印 · 创客必备</span>
-      <h2>3D 打印参数化收纳盒 STL</h2>
-      <p class="desc">可视化实时调节参数，一键生成水密法向量校准的二进制 .STL 图纸，直接拖入 Bambu Studio / Cura / OrcaSlicer 免支撑切片打印。</p>
-      <div class="quota-box">
-        <b>免费体验额度：</b>支持 1×1 标准单格（42mm Gridfinity）实时预览与导出 .STL；多格组合、自由尺寸及 OpenSCAD 源码需完整离线版。
+  <section class="highlight-card">
+    <span class="section-kicker">为什么不用 Excel 干排？</span>
+    <h2 class="section-title">专为中式圆桌婚宴设计的 4 个防错核心</h2>
+    <div class="features">
+      <div class="feat">
+        <span class="feat-num">01 可视化拖拽</span>
+        <h3>圆桌座位一眼看清</h3>
+        <p>男方亲友、女方亲友、同学同事色标区分，亲戚临时加人或放鸽子，直接拖到空桌不串行。</p>
       </div>
-      <a class="btn-go btn-3d" href="./gridfinity-stl.html">立即免费体验 →</a>
+      <div class="feat">
+        <span class="feat-num">02 实时预警</span>
+        <h3>超员与重名自动标红</h3>
+        <p>每桌实时核算人数（含携伴人数），超过 10 人/12 人上限或重复录入姓名立即红灯提醒。</p>
+      </div>
+      <div class="feat">
+        <span class="feat-num">03 高效落座</span>
+        <h3>按亲友分组一键排桌</h3>
+        <p>批量录入名单后支持按圈层自动归桌，再微调长辈主桌与熟人同桌，省下大半夜整理时间。</p>
+      </div>
+      <div class="feat">
+        <span class="feat-num">04 现场交接</span>
+        <h3>一键生成 A4 座位总表</h3>
+        <p>排完直接打印迎宾核对表与分桌清单发给酒店和婚庆，同时支持 JSON 本地备份随时改。</p>
+      </div>
+    </div>
+  </section>
+
+  <section id="compare" class="compare-grid">
+    <article class="plan">
+      <span class="plan-tag free">在线免费体验版</span>
+      <h3>先试手感，满意再决定</h3>
+      <ul>
+        <li>• 支持最多 2 桌圆桌可视化拖拽排座</li>
+        <li>• 完整体验超员/重名预警、分组自动落座</li>
+        <li>• 内置婚宴演示名单，3 秒上手测试</li>
+        <li>• 打印与备份文件带体验版水印</li>
+      </ul>
+      <a class="btn-card rose" href="./wedding-seating.html">直接进入免费体验 →</a>
     </article>
 
-    <article class="card">
-      <span class="card-tag tag-fin">财务报销 · 防重核对</span>
-      <h2>财务电子发票 PDF 批量汇总查重</h2>
-      <p class="desc">纯本地解析电子发票 PDF / CSV / 粘贴台账，自动识别重复报销发票号码并整行标红，一键去重并导出 Excel 可打开的汇总表。</p>
-      <div class="quota-box">
-        <b>免费体验额度：</b>单次最多处理 5 张 PDF / 5 条台账数据（含一键演示数据）；大批量不限张数提取与桌面一键脚本需完整离线版。
-      </div>
-      <a class="btn-go btn-fin" href="./invoice-dedup.html">立即免费体验 →</a>
+    <article class="plan pro">
+      <span class="plan-tag full">永久本地完整离线版</span>
+      <h3>全桌数无水印 · 一次到手</h3>
+      <ul>
+        <li>• 不限圆桌数量（10 桌 / 30 桌 / 50 桌均可）</li>
+        <li>• 无水印高清 A4 迎宾座位总表一键打印</li>
+        <li>• 附赠婚礼礼金记账防错 Excel 表</li>
+        <li>• 单文件永久本地运行，断网可用免会员续费</li>
+      </ul>
+      <button class="btn-card gold" id="copyBtnCard" onclick="copyShop('copyBtnCard')">复制闲鱼店铺名『皮都缓慢的沼虾』</button>
     </article>
+  </section>
 
-    <article class="card">
-      <span class="card-tag tag-wed">备婚筹备 · 拖拽防错</span>
-      <h2>备婚宾客圆桌排座可视化工具</h2>
-      <p class="desc">拖拽换座、超员与重名实时预警、按分组自动排座，一键生成 A4 迎宾座位总表打印，省去 Excel 反复改表漏人烦恼。</p>
-      <div class="quota-box">
-        <b>免费体验额度：</b>最多排 2 桌圆桌，打印与备份带体验水印；无限桌数无水印打印 + 婚礼礼金记账防错 Excel 表需完整离线版。
-      </div>
-      <a class="btn-go btn-wed" href="./wedding-seating.html">立即免费体验 →</a>
-    </article>
-  </div>
-
-  <section class="faq">
-    <h3>关于数据安全与完整离线版</h3>
-    <ul>
-      <li><b>隐私安全：</b>本站所有工具均为单文件纯前端网页，断网也能正常运算，您的发票、宾客名单与 3D 参数不会上传至任何服务器。</li>
-      <li><b>完整离线版包含：</b>无任何张数/桌数/尺寸限制的永久本地单文件工具，发网盘/文件秒收，双击浏览器或一键运行，永久免费使用无需会员续费。</li>
-    </ul>
+  <section class="privacy-box">
+    <b>隐私与安全说明：</b>本工具为单文件纯前端网页，所有亲友姓名、人数与分组数据仅保存在您当前设备的浏览器本地，绝不上传至任何服务器，断网亦可正常排座与打印。
   </section>
 </main>
 
 <div class="promo-bar">
-  <span>解锁无限完整离线版 → 闲鱼搜『皮都缓慢的沼虾』限时破零价 ¥1.99 自动拍</span>
-  <button class="promo-btn" id="copyBtn" onclick="copyShop()">一键复制店铺名</button>
+  <span>解锁无限桌数完整离线版 → 闲鱼搜『皮都缓慢的沼虾』</span>
+  <button class="promo-btn" id="copyBtn" onclick="copyShop('copyBtn')">一键复制店铺名</button>
 </div>
 
 <script>
-function copyShop() {
+function copyShop(btnId) {
   const txt = '皮都缓慢的沼虾';
-  const btn = document.getElementById('copyBtn');
+  const btn = document.getElementById(btnId || 'copyBtn');
+  const orig = btn.dataset.orig || btn.textContent;
+  btn.dataset.orig = orig;
+  const done = () => {
+    btn.textContent = '已复制：皮都缓慢的沼虾';
+    setTimeout(() => btn.textContent = orig, 2200);
+  };
   if (navigator.clipboard && navigator.clipboard.writeText) {
-    navigator.clipboard.writeText(txt).then(() => {
-      btn.textContent = '已复制：皮都缓慢的沼虾';
-      setTimeout(() => btn.textContent = '一键复制店铺名', 2200);
-    }).catch(() => fallbackCopy(txt, btn));
+    navigator.clipboard.writeText(txt).then(done).catch(() => fallbackCopy(txt, done));
   } else {
-    fallbackCopy(txt, btn);
+    fallbackCopy(txt, done);
   }
 }
-function fallbackCopy(txt, btn) {
+function fallbackCopy(txt, done) {
   const ta = document.createElement('textarea');
   ta.value = txt;
   document.body.appendChild(ta);
   ta.select();
-  try { document.execCommand('copy'); btn.textContent = '已复制：皮都缓慢的沼虾'; } catch (e) {}
+  try { document.execCommand('copy'); done(); } catch (e) {}
   document.body.removeChild(ta);
-  setTimeout(() => btn.textContent = '一键复制店铺名', 2200);
 }
 </script>
 </body>
