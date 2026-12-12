@@ -1,0 +1,679 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>2026 免费效率与求职资料库 · 极速转存领取</title>
+  <meta name="description" content="2026 零成本免费开源办公神器 + AI 提效提示词合集，以及高通过率极简求职简历模板 + 面试职场工具箱，夸克/百度网盘免费极速领取。" />
+  <style>
+    :root {
+      --bg: #f6f8fc;
+      --surface: #ffffff;
+      --surface-soft: #f1f5f9;
+      --text: #0f172a;
+      --text-sub: #475569;
+      --text-muted: #64748b;
+      --border: #e2e8f0;
+      --primary: #2563eb;
+      --primary-hover: #1d4ed8;
+      --primary-soft: #eff6ff;
+      --accent: #0ea5e9;
+      --baidu: #06a7ff;
+      --baidu-bg: #f0f9ff;
+      --success: #10b981;
+      --warn: #f59e0b;
+      --shadow: 0 10px 30px -12px rgba(15, 23, 42, 0.12);
+      --radius: 16px;
+    }
+
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg: #0b1120;
+        --surface: #111827;
+        --surface-soft: #1e293b;
+        --text: #f8fafc;
+        --text-sub: #cbd5e1;
+        --text-muted: #94a3b8;
+        --border: #1f2937;
+        --primary: #3b82f6;
+        --primary-hover: #2563eb;
+        --primary-soft: rgba(59, 130, 246, 0.14);
+        --baidu: #38bdf8;
+        --baidu-bg: rgba(56, 189, 248, 0.12);
+        --shadow: 0 12px 32px -12px rgba(0, 0, 0, 0.55);
+      }
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+      min-height: 100vh;
+    }
+
+    .container {
+      max-width: 980px;
+      margin: 0 auto;
+      padding: 24px 16px 64px;
+    }
+
+    /* 顶部 Hero */
+    .hero {
+      text-align: center;
+      padding: 28px 18px 26px;
+      background: linear-gradient(135deg, rgba(37, 99, 235, 0.10), rgba(14, 165, 233, 0.08));
+      border: 1px solid var(--border);
+      border-radius: 22px;
+      margin-bottom: 24px;
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 12px;
+      border-radius: 999px;
+      background: var(--primary-soft);
+      color: var(--primary);
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 0.3px;
+      margin-bottom: 12px;
+    }
+
+    .hero h1 {
+      font-size: clamp(22px, 4.6vw, 34px);
+      line-height: 1.28;
+      font-weight: 800;
+      margin-bottom: 10px;
+      letter-spacing: -0.3px;
+    }
+
+    .hero p {
+      color: var(--text-sub);
+      font-size: 14px;
+      max-width: 640px;
+      margin: 0 auto 14px;
+    }
+
+    .trust-row {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 8px 16px;
+      font-size: 12.5px;
+      color: var(--text-muted);
+    }
+
+    .trust-row span::before {
+      content: "✓ ";
+      color: var(--success);
+      font-weight: 700;
+    }
+
+    /* 卡片网格 */
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 20px;
+      margin-bottom: 26px;
+    }
+
+    @media (max-width: 780px) {
+      .grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 20px;
+      box-shadow: var(--shadow);
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .card-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .pack-tag {
+      font-size: 12px;
+      font-weight: 700;
+      padding: 4px 10px;
+      border-radius: 8px;
+      background: var(--primary-soft);
+      color: var(--primary);
+    }
+
+    .pack-meta {
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+
+    .card h2 {
+      font-size: 18px;
+      line-height: 1.4;
+      font-weight: 800;
+    }
+
+    .card-desc {
+      font-size: 13.5px;
+      color: var(--text-sub);
+    }
+
+    /* 目录预览盒 */
+    .tree-box {
+      background: var(--surface-soft);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px 14px;
+      font-size: 13px;
+    }
+
+    .tree-title {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--text-muted);
+      margin-bottom: 8px;
+      display: flex;
+      justify-content: space-between;
+    }
+
+    .tree-list {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      color: var(--text-sub);
+    }
+
+    .tree-list li {
+      display: flex;
+      align-items: flex-start;
+      gap: 7px;
+      line-height: 1.45;
+    }
+
+    .tree-icon {
+      flex-shrink: 0;
+      font-size: 13px;
+    }
+
+    /* 按钮区 */
+    .actions {
+      margin-top: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      padding-top: 4px;
+    }
+
+    .btn {
+      width: 100%;
+      border: none;
+      border-radius: 12px;
+      padding: 12px 14px;
+      font-size: 14.5px;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      transition: transform 0.12s ease, opacity 0.15s ease, background 0.15s ease;
+      text-decoration: none;
+    }
+
+    .btn:active {
+      transform: scale(0.985);
+    }
+
+    .btn-quark {
+      background: linear-gradient(135deg, var(--primary), #1d4ed8);
+      color: #ffffff;
+      box-shadow: 0 6px 18px -6px rgba(37, 99, 235, 0.55);
+    }
+
+    .btn-quark:hover {
+      opacity: 0.95;
+    }
+
+    .btn-pill {
+      font-size: 11px;
+      background: rgba(255, 255, 255, 0.22);
+      padding: 2px 7px;
+      border-radius: 999px;
+      font-weight: 600;
+    }
+
+    .btn-baidu {
+      background: var(--baidu-bg);
+      color: var(--baidu);
+      border: 1px solid rgba(6, 167, 255, 0.35);
+    }
+
+    .btn-baidu:hover {
+      opacity: 0.9;
+    }
+
+    .btn-baidu.btn-primary-mode {
+      background: linear-gradient(135deg, var(--primary), #1d4ed8);
+      color: #ffffff;
+      border: none;
+      box-shadow: 0 6px 18px -6px rgba(37, 99, 235, 0.55);
+    }
+
+    .btn-baidu.btn-primary-mode:hover {
+      opacity: 0.95;
+    }
+
+    .copy-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+
+    .copy-row.single-col {
+      grid-template-columns: 1fr;
+    }
+
+    .is-hidden {
+      display: none !important;
+    }
+
+    .btn-copy {
+      background: var(--surface-soft);
+      color: var(--text);
+      border: 1px solid var(--border);
+      padding: 9px 10px;
+      font-size: 12.5px;
+      font-weight: 600;
+      border-radius: 10px;
+    }
+
+    .btn-copy:hover {
+      border-color: var(--primary);
+      color: var(--primary);
+    }
+
+    /* 3 步指引 */
+    .guide {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 20px;
+      box-shadow: var(--shadow);
+      margin-bottom: 20px;
+    }
+
+    .guide h3 {
+      font-size: 16px;
+      font-weight: 800;
+      margin-bottom: 14px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .steps {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 12px;
+    }
+
+    @media (max-width: 680px) {
+      .steps {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .step {
+      background: var(--surface-soft);
+      border-radius: 12px;
+      padding: 13px 14px;
+      border: 1px solid var(--border);
+    }
+
+    .step-num {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 24px;
+      height: 24px;
+      border-radius: 999px;
+      background: var(--primary);
+      color: #fff;
+      font-size: 12px;
+      font-weight: 800;
+      margin-bottom: 6px;
+    }
+
+    .step-title {
+      font-size: 14px;
+      font-weight: 700;
+      margin-bottom: 3px;
+    }
+
+    .step-desc {
+      font-size: 12.5px;
+      color: var(--text-sub);
+    }
+
+    .footer {
+      text-align: center;
+      font-size: 12px;
+      color: var(--text-muted);
+      padding-top: 6px;
+    }
+
+    /* Toast 提示 */
+    .toast {
+      position: fixed;
+      left: 50%;
+      bottom: 28px;
+      transform: translateX(-50%) translateY(20px);
+      background: #0f172a;
+      color: #ffffff;
+      padding: 11px 18px;
+      border-radius: 999px;
+      font-size: 13.5px;
+      font-weight: 600;
+      box-shadow: 0 12px 28px rgba(0, 0, 0, 0.28);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s ease, transform 0.2s ease;
+      z-index: 999;
+      max-width: 90vw;
+      text-align: center;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    .toast.warn {
+      background: #b45309;
+    }
+
+    .toast.ok {
+      background: #047857;
+    }
+  </style>
+</head>
+<body>
+  <main class="container">
+    <section class="hero">
+      <div class="badge">2026 持续更新 · 免费开源直领</div>
+      <h1>效率办公神器 &amp; 求职简历工具箱</h1>
+      <p id="hero-desc">精选两套高口碑实战资料包，无套路、无付费门槛。推荐优先使用夸克网盘极速转存，手机端 10 秒即可保存到个人网盘随时查看。</p>
+      <div class="trust-row">
+        <span>已人工核验无毒</span>
+        <span>目录完整持续更新</span>
+        <span id="trust-channel">夸克 / 百度双通道</span>
+      </div>
+    </section>
+
+    <section class="grid">
+      <!-- 资料包 1 -->
+      <article class="card">
+        <div class="card-top">
+          <span class="pack-tag">资料包 01 · 效率必备</span>
+          <span class="pack-meta">建议先转存防失效</span>
+        </div>
+        <h2>《2026 零成本免费开源办公神器 + AI 提效提示词合集》</h2>
+        <p class="card-desc">彻底告别高价软件会员，覆盖文档、PDF、录屏、思维导图与高频 AI 提示词模板，开箱即用。</p>
+
+        <div class="tree-box">
+          <div class="tree-title">
+            <span>📁 资料包目录预览</span>
+            <span>共 4 大模块</span>
+          </div>
+          <ul class="tree-list">
+            <li><span class="tree-icon">📂</span><span>01_免费开源办公软件清单（Office / PDF / 思维导图 / 录屏替代）</span></li>
+            <li><span class="tree-icon">📂</span><span>02_AI 职场提效提示词库（周报 / PPT 大纲 / 数据总结 / 邮件润色）</span></li>
+            <li><span class="tree-icon">📂</span><span>03_效率插件与浏览器增强合集（去广告 / 划词翻译 / 网页剪藏）</span></li>
+            <li><span class="tree-icon">📄</span><span>04_零基础安装避坑指南与快捷键速查表.pdf</span></li>
+          </ul>
+        </div>
+
+        <div class="actions" data-pack="1">
+          <button class="btn btn-quark" type="button" data-role="open" data-provider="quark" data-key="QUARK_PACK1_URL" onclick="openNetdisk('QUARK_PACK1_URL', '夸克网盘')">
+            ⚡ 夸克网盘极速领取 <span class="btn-pill">推荐</span>
+          </button>
+          <button class="btn btn-baidu" type="button" data-role="open" data-provider="baidu" data-key="BAIDU_PACK1_URL" onclick="openNetdisk('BAIDU_PACK1_URL', '百度网盘')">
+            ☁️ 百度网盘备用领取
+          </button>
+          <div class="copy-row" data-role="copy-row">
+            <button class="btn btn-copy" type="button" data-role="copy" data-provider="quark" data-key="QUARK_PACK1_CODE" onclick="copyCode('QUARK_PACK1_CODE', '夸克')">📋 复制夸克口令</button>
+            <button class="btn btn-copy" type="button" data-role="copy" data-provider="baidu" data-key="BAIDU_PACK1_CODE" onclick="copyCode('BAIDU_PACK1_CODE', '百度')">📋 复制百度口令</button>
+          </div>
+        </div>
+      </article>
+
+      <!-- 资料包 2 -->
+      <article class="card">
+        <div class="card-top">
+          <span class="pack-tag">资料包 02 · 求职通关</span>
+          <span class="pack-meta">HR 友好排版</span>
+        </div>
+        <h2>《2026 高通过率极简求职简历模板 + 面试职场工具箱》</h2>
+        <p class="card-desc">覆盖校招、社招、转行与技术/运营/职能岗位，Word 可直接编辑，附高频面试问答与谈薪话术。</p>
+
+        <div class="tree-box">
+          <div class="tree-title">
+            <span>📁 资料包目录预览</span>
+            <span>共 4 大模块</span>
+          </div>
+          <ul class="tree-list">
+            <li><span class="tree-icon">📂</span><span>01_高通过率极简简历模板（Word/WPS 通用 · 应届/社招/管理版）</span></li>
+            <li><span class="tree-icon">📂</span><span>02_STAR 法则项目经历改写范例（附各行业量化动词词典）</span></li>
+            <li><span class="tree-icon">📂</span><span>03_高频面试题库与反问清单（自我介绍 / 离职原因 / 压力面）</span></li>
+            <li><span class="tree-icon">📄</span><span>04_求职投递进度追踪表 + 谈薪谈判话术手册.xlsx</span></li>
+          </ul>
+        </div>
+
+        <div class="actions" data-pack="2">
+          <button class="btn btn-quark" type="button" data-role="open" data-provider="quark" data-key="QUARK_PACK2_URL" onclick="openNetdisk('QUARK_PACK2_URL', '夸克网盘')">
+            ⚡ 夸克网盘极速领取 <span class="btn-pill">推荐</span>
+          </button>
+          <button class="btn btn-baidu" type="button" data-role="open" data-provider="baidu" data-key="BAIDU_PACK2_URL" onclick="openNetdisk('BAIDU_PACK2_URL', '百度网盘')">
+            ☁️ 百度网盘备用领取
+          </button>
+          <div class="copy-row" data-role="copy-row">
+            <button class="btn btn-copy" type="button" data-role="copy" data-provider="quark" data-key="QUARK_PACK2_CODE" onclick="copyCode('QUARK_PACK2_CODE', '夸克')">📋 复制夸克口令</button>
+            <button class="btn btn-copy" type="button" data-role="copy" data-provider="baidu" data-key="BAIDU_PACK2_CODE" onclick="copyCode('BAIDU_PACK2_CODE', '百度')">📋 复制百度口令</button>
+          </div>
+        </div>
+      </article>
+    </section>
+
+    <section class="guide">
+      <h3>📱 手机端 3 步极速领取指引（新手必看）</h3>
+      <div class="steps">
+        <div class="step">
+          <div class="step-num">1</div>
+          <div class="step-title">点按钮或复制口令</div>
+          <div class="step-desc" id="guide-step1">点击上方「夸克网盘极速领取」，若在微信内打不开，点「复制口令」即可。</div>
+        </div>
+        <div class="step">
+          <div class="step-num">2</div>
+          <div class="step-title">打开网盘 App</div>
+          <div class="step-desc" id="guide-step2">切到手机上的夸克或百度网盘 App，系统会自动弹窗识别刚才复制的口令。</div>
+        </div>
+        <div class="step">
+          <div class="step-num">3</div>
+          <div class="step-title">一键转存防失效</div>
+          <div class="step-desc">点击「保存到网盘」完成转存，后续资料更新可直接在自己的网盘查看。</div>
+        </div>
+      </div>
+    </section>
+
+    <footer class="footer">
+      免费分享 · 仅供个人学习与效率提升使用 · 建议优先转存至个人网盘
+    </footer>
+  </main>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <script src="./links.js"></script>
+  <script>
+    (function () {
+      var toastTimer = null;
+
+      function showToast(msg, type) {
+        var el = document.getElementById("toast");
+        if (!el) return;
+        el.textContent = msg;
+        el.className = "toast show" + (type ? " " + type : "");
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(function () {
+          el.className = "toast";
+        }, 2600);
+      }
+
+      function isPlaceholder(key, val) {
+        if (!val || typeof val !== "string") return true;
+        var trimmed = val.trim();
+        if (!trimmed) return true;
+        if (trimmed === key) return true;
+        if (/^(QUARK|BAIDU)_PACK[12]_(URL|CODE)$/.test(trimmed)) return true;
+        return false;
+      }
+
+      function getConfig(key) {
+        var cfg = window.LAXIN_LINKS || {};
+        return cfg[key];
+      }
+
+      window.openNetdisk = function (key, label) {
+        var url = getConfig(key);
+        if (isPlaceholder(key, url)) {
+          showToast("推广链接尚未填入 links.js（" + key + "）", "warn");
+          return;
+        }
+        var target = url.trim();
+        if (!/^https?:\/\//i.test(target)) {
+          showToast("链接格式需以 http:// 或 https:// 开头，请检查 links.js", "warn");
+          return;
+        }
+        showToast("正在跳转至" + label + "...", "ok");
+        window.open(target, "_blank", "noopener,noreferrer");
+      };
+
+      window.copyCode = function (key, label) {
+        var code = getConfig(key);
+        if (isPlaceholder(key, code)) {
+          showToast("推广链接尚未填入 links.js（" + key + "）", "warn");
+          return;
+        }
+        var text = code.trim();
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(text).then(
+            function () {
+              showToast(label + "网盘口令已复制，快去打开 App 粘贴领取！", "ok");
+            },
+            function () {
+              fallbackCopy(text, label);
+            }
+          );
+        } else {
+          fallbackCopy(text, label);
+        }
+      };
+
+      function fallbackCopy(text, label) {
+        try {
+          var ta = document.createElement("textarea");
+          ta.value = text;
+          ta.setAttribute("readonly", "");
+          ta.style.position = "fixed";
+          ta.style.left = "-9999px";
+          document.body.appendChild(ta);
+          ta.select();
+          var ok = document.execCommand("copy");
+          document.body.removeChild(ta);
+          if (ok) {
+            showToast(label + "网盘口令已复制，快去打开 App 粘贴领取！", "ok");
+          } else {
+            showToast("复制失败，请手动长按复制：" + text, "warn");
+          }
+        } catch (e) {
+          showToast("复制失败，请检查浏览器权限", "warn");
+        }
+      }
+
+      function syncNetdiskUI() {
+        var anyQuark = false;
+        var anyBaidu = false;
+
+        document.querySelectorAll(".actions[data-pack]").forEach(function (box) {
+          var qOpen = box.querySelector('[data-role="open"][data-provider="quark"]');
+          var bOpen = box.querySelector('[data-role="open"][data-provider="baidu"]');
+          var qCopy = box.querySelector('[data-role="copy"][data-provider="quark"]');
+          var bCopy = box.querySelector('[data-role="copy"][data-provider="baidu"]');
+          var copyRow = box.querySelector('[data-role="copy-row"]');
+
+          var hasQuarkUrl = qOpen && !isPlaceholder(qOpen.dataset.key, getConfig(qOpen.dataset.key));
+          var hasBaiduUrl = bOpen && !isPlaceholder(bOpen.dataset.key, getConfig(bOpen.dataset.key));
+          var hasQuarkCode = qCopy && !isPlaceholder(qCopy.dataset.key, getConfig(qCopy.dataset.key));
+          var hasBaiduCode = bCopy && !isPlaceholder(bCopy.dataset.key, getConfig(bCopy.dataset.key));
+
+          if (hasQuarkUrl || hasQuarkCode) anyQuark = true;
+          if (hasBaiduUrl || hasBaiduCode) anyBaidu = true;
+
+          // 单网盘兼容：当夸克未填而百度已填时，隐藏夸克按钮并将百度升为主高亮按钮
+          if (!hasQuarkUrl && hasBaiduUrl) {
+            if (qOpen) qOpen.classList.add("is-hidden");
+            if (bOpen) {
+              bOpen.classList.remove("is-hidden");
+              bOpen.classList.add("btn-primary-mode");
+              bOpen.innerHTML = '☁️ 百度网盘免费领取 <span class="btn-pill">推荐</span>';
+            }
+          } else if (hasQuarkUrl && !hasBaiduUrl) {
+            if (bOpen) bOpen.classList.add("is-hidden");
+          }
+
+          // 复制口令按钮兼容：仅当至少有一方已填时隐藏未填的一方
+          if (hasQuarkCode || hasBaiduCode) {
+            if (qCopy) qCopy.classList.toggle("is-hidden", !hasQuarkCode);
+            if (bCopy) bCopy.classList.toggle("is-hidden", !hasBaiduCode);
+            if (copyRow) {
+              copyRow.classList.toggle("single-col", !(hasQuarkCode && hasBaiduCode));
+            }
+          }
+        });
+
+        // 全局文案同步：纯百度单通道时自动切换引导文案
+        if (!anyQuark && anyBaidu) {
+          var heroDesc = document.getElementById("hero-desc");
+          var trustChannel = document.getElementById("trust-channel");
+          var step1 = document.getElementById("guide-step1");
+          var step2 = document.getElementById("guide-step2");
+          if (heroDesc) heroDesc.textContent = "精选两套高口碑实战资料包，无套路、无付费门槛。点击下方百度网盘免费领取，手机端 10 秒即可保存到个人网盘随时查看。";
+          if (trustChannel) trustChannel.textContent = "百度网盘极速通道";
+          if (step1) step1.textContent = "点击上方「百度网盘免费领取」，若在微信内打不开，点「复制百度口令」即可。";
+          if (step2) step2.textContent = "切到手机上的百度网盘 App，系统会自动弹窗识别刚才复制的口令。";
+        }
+      }
+
+      syncNetdiskUI();
+    })();
+  </script>
+</body>
+</html>
